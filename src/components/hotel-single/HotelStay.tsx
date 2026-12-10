@@ -150,7 +150,6 @@ export function HotelStay({
   const [listHref, setListHref] = useState("/hotels");
   const [note, setNote] = useState("");
   const [sheet, setSheet] = useState(false);
-  const [roomSlide, setRoomSlide] = useState<Record<string, number>>({});
   const [viewer, setViewer] = useState<{ images: string[]; index: number; label: string } | null>(null);
   const [galleryIndex, setGalleryIndex] = useState(0);
   const [state, action, pending] = useActionState(submitHotelRequest, initialFormState);
@@ -266,13 +265,6 @@ export function HotelStay({
   useEffect(() => {
     if (viewer?.label === hotel.name) setGalleryIndex(viewer.index);
   }, [viewer, hotel.name]);
-
-  function stepRoom(id: string, total: number, direction: number) {
-    setRoomSlide((current) => {
-      const index = current[id] ?? 0;
-      return { ...current, [id]: (index + direction + total) % total };
-    });
-  }
 
   const heroSwipe = usePhotoSwipe({
     enabled: photos.length > 1,
@@ -479,16 +471,15 @@ export function HotelStay({
               const ticks = [...item.features];
               if (item.meal && item.meal !== "Room only") ticks.unshift(item.meal);
               const shownTicks = ticks.slice(0, 4);
-              const slides = item.images.length > 0 ? item.images : [item.image];
-              const slide = roomSlide[item.id] ?? 0;
+              const photo = item.image || item.images[0] || "/img/general/map.svg";
               return (
                 <article className={selected ? "stay-room is-on" : "stay-room"} key={item.id}>
                   <RoomSlides
                     name={item.name}
-                    slides={slides}
-                    slide={slide}
-                    onOpen={() => openPhotos(slides, slide, item.name)}
-                    onStep={(direction) => stepRoom(item.id, slides.length, direction)}
+                    slides={[photo]}
+                    slide={0}
+                    onOpen={() => openPhotos([photo], 0, item.name)}
+                    onStep={() => undefined}
                   />
                   <div>
                     <div className="stay-room-top">
@@ -817,9 +808,11 @@ export function HotelStay({
               alt={`${viewer.label} photograph ${viewer.index + 1}`}
               draggable={false}
             />
-            <figcaption>
-              {viewer.index + 1} of {viewer.images.length}
-            </figcaption>
+            {viewer.images.length > 1 ? (
+              <figcaption>
+                {viewer.index + 1} of {viewer.images.length}
+              </figcaption>
+            ) : null}
           </figure>
           {viewer.images.length > 1 ? (
             <button className="stay-light-nav stay-light-next" type="button" aria-label="Next photo" onClick={() => stepPhoto(1)}>

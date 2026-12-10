@@ -179,17 +179,26 @@ export default async function HotelPage({ params, searchParams }: Props) {
       ? `https://www.google.com/maps?q=${encodeURIComponent(`${hotel.mapLat},${hotel.mapLng}`)}`
       : "";
 
-  const rooms: HotelRoomCard[] = hotel.rooms.map((room) => {
+  const galleryPhotos = [...new Set(gallery.filter(Boolean))];
+  const roomPhotoPool = galleryPhotos.length > 0 ? galleryPhotos : images;
+  const usedRoomPhotos = new Set<string>();
+  const rooms: HotelRoomCard[] = hotel.rooms.map((room, index) => {
     const features = [
       ...resolveTitles(room.featuresJson, spokenCatalog.features),
       ...resolveTitles(room.amenitiesJson, spokenCatalog.roomAmenities),
     ];
-    const roomImages = [...new Set([room.imageUrl, ...images].filter(Boolean))];
+    const own = room.imageUrl.trim();
+    const photo = own
+      ? own
+      : roomPhotoPool.find((url) => !usedRoomPhotos.has(url)) ||
+        roomPhotoPool[index % Math.max(roomPhotoPool.length, 1)] ||
+        "/img/general/map.svg";
+    usedRoomPhotos.add(photo);
     return {
       id: room.id,
       name: room.name,
-      image: roomImages[0] || "/img/general/map.svg",
-      images: roomImages.length > 0 ? roomImages : ["/img/general/map.svg"],
+      image: photo,
+      images: [photo],
       occupancy: room.occupancy,
       sizeSqm: room.sizeSqm,
       bedLabel: room.bedType ? `1 ${room.bedType.toLowerCase()} bed` : "",

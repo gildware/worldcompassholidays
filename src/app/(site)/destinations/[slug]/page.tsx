@@ -14,6 +14,7 @@ import {
 } from "@/components/destinations/single/widgets";
 import { MapEmbed } from "@/components/site/MapEmbed";
 import { modules } from "@/config/modules";
+import { isPlaceholderImage, loadTourCoverage, placePhoto, propertyLine } from "@/lib/destination-coverage";
 import { prisma } from "@/lib/db";
 import { formatMoney } from "@/lib/format";
 import { mapApiKey } from "@/lib/map-key";
@@ -75,11 +76,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       destination.country,
     ].filter(Boolean),
   });
-}
-
-function listingMeta(counts: { hotels: number; tours: number; vehicles: number }) {
-  const total = counts.hotels + counts.tours + counts.vehicles;
-  return `${total.toLocaleString("en-US")} properties`;
 }
 
 function slideImages(...groups: Array<string | GalleryItem[] | undefined>) {
@@ -174,41 +170,48 @@ export default async function DestinationPage({ params }: Props) {
     .map((tour) => withTourCopy(tour, tourCopies.get(tour.id)))
     .sort((a, b) => a.title.localeCompare(b.title));
 
-  const nearbyRows = await prisma.destination.findMany({
-    where: {
-      published: true,
-      NOT: { id: destination.id },
-      OR: [
-        { region: loadedPlace.region },
-        { country: loadedPlace.country },
-        ...(loadedPlace.parentId ? [{ parentId: loadedPlace.parentId }] : []),
-      ],
-    },
-    orderBy: { name: "asc" },
-    take: 12,
-    include: {
-      _count: { select: { hotels: true, tours: true, vehicles: true } },
-    },
-  });
+  const nearbyWhere = [
+    ...(loadedPlace.region ? [{ region: loadedPlace.region }] : []),
+    ...(loadedPlace.parentId ? [{ parentId: loadedPlace.parentId }, { id: loadedPlace.parentId }] : []),
+    ...(!loadedPlace.region && loadedPlace.country ? [{ country: loadedPlace.country }] : []),
+  ];
+  const [nearbyRows, coverage] = await Promise.all([
+    nearbyWhere.length
+      ? prisma.destination.findMany({
+          where: {
+            published: true,
+            NOT: { id: destination.id },
+            OR: nearbyWhere,
+          },
+          orderBy: [{ popular: "desc" }, { name: "asc" }],
+          take: 12,
+          include: {
+            _count: {
+              select: {
+                hotels: { where: { published: true } },
+                vehicles: { where: { published: true } },
+              },
+            },
+          },
+        })
+      : Promise.resolve([]),
+    loadTourCoverage(),
+  ]);
   const nearbyCopies = await loadCopyMap(
     "destination",
     nearbyRows.map((row) => row.id),
     locale,
   );
-  const nearby = nearbyRows
-    .slice()
-    .sort((a, b) => {
-      const score = (row: typeof a) =>
-        (row.region === loadedPlace.region ? 0 : 2) +
-        (row.parentId && row.parentId === loadedPlace.parentId ? 0 : 1);
-      return score(a) - score(b) || a.name.localeCompare(b.name);
-    })
-    .map((row) => ({
-      slug: row.slug,
-      name: withPlaceCopy(row, nearbyCopies.get(row.id)).name,
-      imageUrl: row.imageUrl,
-      meta: listingMeta(row._count),
-    }));
+  const nearby = nearbyRows.map((row) => ({
+    slug: row.slug,
+    name: withPlaceCopy(row, nearbyCopies.get(row.id)).name,
+    imageUrl: placePhoto(row.imageUrl, coverage.get(row.id)),
+    meta: propertyLine({
+      hotels: row._count.hotels,
+      tours: coverage.get(row.id)?.tourIds.size ?? 0,
+      vehicles: row._count.vehicles,
+    }),
+  }));
 
   const apiKey = mapApiKey();
   const mapPoint = parseMapPoint(
@@ -220,9 +223,17 @@ export default async function DestinationPage({ params }: Props) {
   const bikes = destination.vehicles.filter((vehicle) => vehicle.kind === "bike");
   const placeLabel = [destination.region, destination.country].filter(Boolean).join(", ");
   const galleryItems = parseJsonArray<GalleryItem>(destination.galleryJson);
+  const placeholderCover = isPlaceholderImage(destination.imageUrl);
   const destinationPhotos = slideImages(
-    destination.imageUrl,
-    galleryItems,
+    placeholderCover ? "" : destination.imageUrl,
+    placeholderCover ? [] : galleryItems,
+    ...(placeholderCover
+      ? tours.flatMap((tour) => [
+          tour.featuredImageUrl,
+          tour.imageUrl,
+          parseJsonArray<GalleryItem>(tour.galleryJson),
+        ])
+      : []),
   );
 
   const categories = [

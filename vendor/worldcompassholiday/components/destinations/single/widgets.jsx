@@ -50,14 +50,7 @@ function DestCard({
     <Link href={href} className="dest-card">
       <div className="dest-card__media">
         {image ? (
-          <Image
-            width={360}
-            height={224}
-            src={image}
-            alt={title}
-            className="dest-card__img"
-            style={cover}
-          />
+          <img src={image} alt={title} className="dest-card__img" />
         ) : (
           <div className="dest-card__fallback" aria-hidden="true" />
         )}

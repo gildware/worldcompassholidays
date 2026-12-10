@@ -4,6 +4,7 @@ import { readDestQuery } from "@/components/destination-list/catalog/logic";
 import type { DestinationListCard } from "@/components/destination-list/types";
 import { getUserLocale } from "@/i18n/get-locale";
 import { loadCopyMap, translated, withPlaceCopy } from "@/lib/i18n/content";
+import { loadTourCoverage, placePhoto } from "@/lib/destination-coverage";
 import { prisma } from "@/lib/db";
 import { parseMapPoint } from "@/lib/maps";
 import { logListingSearch } from "@/lib/search/log";
@@ -50,7 +51,7 @@ export default async function DestinationsPage({
     }),
   );
 
-  const locale = await getUserLocale();
+  const [locale, coverage] = await Promise.all([getUserLocale(), loadTourCoverage()]);
   const placeCopies = await loadCopyMap(
     "destination",
     rows.flatMap((destination) => [
@@ -70,7 +71,7 @@ export default async function DestinationsPage({
       region: destination.region,
       country: destination.country,
       summary: clipText(destination.summary, 140),
-      imageUrl: destination.imageUrl,
+      imageUrl: placePhoto(destination.imageUrl, coverage.get(destination.id)),
       parentName: destination.parent
         ? translated(destination.parent.name, placeCopies.get(destination.parent.id)?.name)
         : "",
@@ -80,7 +81,7 @@ export default async function DestinationsPage({
       popular: destination.popular,
       lat: point?.lat ?? null,
       lng: point?.lng ?? null,
-      tourCount: destination._count.tours,
+      tourCount: coverage.get(destination.id)?.tourIds.size ?? destination._count.tours,
       hotelCount: destination._count.hotels,
       rentalCount: destination._count.vehicles,
       href: `/destinations/${destination.slug}`,
