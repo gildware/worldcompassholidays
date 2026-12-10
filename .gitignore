@@ -56,6 +56,10 @@ yarn-error.log*
 !/public/uploads/vehicles/**
 !/public/uploads/hotels/
 !/public/uploads/hotels/**
+!/public/uploads/catalog/
+!/public/uploads/catalog/**
+!/public/uploads/catalog/icons/
+!/public/uploads/catalog/icons/**
 
 # vercel
 .vercel
