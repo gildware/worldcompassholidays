@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import Script from "next/script";
 import { Noto_Naskh_Arabic, Noto_Sans_Devanagari, Noto_Sans_Hebrew } from "next/font/google";
 import { theme } from "@/config/theme";
 import { DocumentLocale } from "@/components/i18n/DocumentLocale";
@@ -212,6 +213,14 @@ export default async function RootLayout({
       style={style}
       suppressHydrationWarning
     >
+      <head>
+        <Script id="google-tag-src" src="https://www.googletagmanager.com/gtm.js?id=GTM-K96GMHJ8" strategy="beforeInteractive" />
+        <Script id="google-tag-init" strategy="beforeInteractive">
+          {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());`}
+        </Script>
+      </head>
       <body className="flex min-h-dvh flex-col antialiased">
         <I18nProvider locale={userLocale} messages={copy} dictionary={dictionary}>
           <PhraseApplier />

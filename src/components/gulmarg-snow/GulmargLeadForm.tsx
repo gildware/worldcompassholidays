@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { submitGulmargLead } from "@/actions/gulmarg-lead";
-import { usePackageChoice } from "@/components/gulmarg-winter/package-choice";
+import { usePackageChoice, winterOffer } from "@/components/gulmarg-winter/package-choice";
 import { initialFormState } from "@/lib/forms";
 
 export function GulmargLeadForm({ minDate, landingPage = "/kashmir-new-year-gulmarg" }: { minDate: string; landingPage?: string }) {
@@ -81,7 +81,7 @@ export function GulmargLeadForm({ minDate, landingPage = "/kashmir-new-year-gulm
             <option value="unsure">Help me choose</option>
             {choice.packages.map((item) => (
               <option key={item.slug} value={item.slug}>
-                {item.title} · {item.priceLabel}
+                {item.title} · {winterOffer(item.priceFrom).wasLabel} {item.priceLabel}
               </option>
             ))}
           </select>

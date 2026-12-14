@@ -28,6 +28,27 @@ const display = Cormorant_Garamond({
 
 const phoneDisplay = "+91 70064 22204";
 const phoneHref = "tel:+917006422204";
+const instagramHref = "https://www.instagram.com/worldcompass_holidays/";
+const gulmargFilms = [
+  {
+    title: "Gulmarg Gondola",
+    href: "/tours/gulmarg-skiing-holiday",
+    image: "/uploads/tours/gulmarg-skiing-holiday-g3.jpg",
+    focus: "62% 28%",
+  },
+  {
+    title: "Ski mountains",
+    href: "/tours/gulmarg-beginner-ski-package",
+    image: "/uploads/tours/gulmarg-beginner-ski-package-g4.jpg",
+    focus: "center 42%",
+  },
+  {
+    title: "Snow meadow",
+    href: "/tours/family-snow-gulmarg-special",
+    image: "/uploads/tours/gulmarg-beginner-ski-package-g3.jpg",
+    focus: "88% 40%",
+  },
+];
 const photo = "/uploads/tours/gulmarg-beginner-ski-package-g1.jpg";
 const gulmargHotel = "/uploads/hotels/mama-palace-gulmarg-cover.jpg";
 const srinagarHotel = "/uploads/hotels/milan-srinagar-cover.jpg";
@@ -154,8 +175,8 @@ const packages: WinterPackageChoice[] = [
     title: "Kashmir New Year · Gulmarg Winter",
     audience: "Winter",
     popular: true,
-    image: "/uploads/tours/gulmarg-beginner-ski-package-g1.jpg",
-    imageAlt: "The Gulmarg Gondola over snow",
+    image: "/uploads/tours/package-new-year.jpg",
+    imageAlt: "Travellers with sparklers in the Gulmarg snow",
     features: ["Gondola, two mornings", "Ski lesson, extra", "Heated Gulmarg hotel"],
     days: winterWhiteDays,
     included,
@@ -165,16 +186,16 @@ const packages: WinterPackageChoice[] = [
     title: "Gulmarg Winter Honeymoon",
     audience: "Honeymoon",
     popular: false,
-    image: "/uploads/tours/winter-honeymoon-circuit-g1.jpg",
-    imageAlt: "A shikara on Dal Lake",
+    image: "/uploads/tours/package-honeymoon.jpg",
+    imageAlt: "A couple in the Gulmarg snow",
     features: ["Candlelight dinner", "Gondola snow day", "Decorated houseboat"],
   }),
   fromCatalog("family-snow-gulmarg-special", {
     title: "Family Gulmarg Winter",
     audience: "Family",
     popular: false,
-    image: "/uploads/tours/gulmarg-beginner-ski-package-g3.jpg",
-    imageAlt: "The snow meadow in Gulmarg",
+    image: "/uploads/tours/package-family.jpg",
+    imageAlt: "A family playing in the Gulmarg snow",
     features: ["Meadow sleds", "Gondola, optional", "Shikara in Srinagar"],
   }),
   {
@@ -186,8 +207,8 @@ const packages: WinterPackageChoice[] = [
     destinations: "Gulmarg · Srinagar",
     priceFrom: 12999,
     priceLabel: inr(12999),
-    image: "/uploads/tours/gulmarg-beginner-ski-package-g2.jpg",
-    imageAlt: "The Gulmarg ski slope and chairlift",
+    image: "/uploads/tours/package-ski-two.jpg",
+    imageAlt: "Two skiers on the Gulmarg slope",
     hotel: "Apple Tree Resorts or similar, on the meadow",
     features: ["Beginner ski lesson", "Ski kit for the lesson", "Gondola, extra"],
     days: skiDays,
@@ -298,6 +319,9 @@ export default async function GulmargWinterPage() {
             <span className="gw-bar__call-label">Call</span>
             <span className="gw-bar__number">{phoneDisplay}</span>
           </a>
+          <a className="gw-bar__ig" href={instagramHref} target="_blank" rel="noopener noreferrer">
+            Instagram
+          </a>
           {whatsAppLink ? (
             <a className="gw-bar__wa" href={whatsAppLink} target="_blank" rel="noopener noreferrer">
               <Icon name="whatsapp" /> WhatsApp
@@ -340,19 +364,42 @@ export default async function GulmargWinterPage() {
           <h2>Gondola and skiing</h2>
           <div className="gw-hotels">
             <figure>
-              <img src="/uploads/tours/gulmarg-beginner-ski-package-g1.jpg" alt="Gulmarg Gondola cabin above the snow" />
+              <img src="/uploads/tours/gulmarg-gondola-cabin.jpg" alt="The Gulmarg Gondola cabin" />
               <figcaption>
                 Gondola
                 <span>Phase 1 is about ₹800. Phase 2 is about ₹1,000. The quote uses the live cable-car price. The upper section closes in high wind.</span>
               </figcaption>
             </figure>
             <figure>
-              <img src="/uploads/tours/gulmarg-beginner-ski-package-g2.jpg" alt="The Gulmarg ski slope and chairlift" />
+              <img src="/uploads/tours/gulmarg-skier.jpg" alt="A skier on the Gulmarg slope" />
               <figcaption>
                 Skiing
                 <span>The solo package includes one beginner lesson and kit for that day. On the other packages the lesson is arranged, and the fee is paid to the ski school.</span>
               </figcaption>
             </figure>
+          </div>
+        </section>
+
+        <section className="gw-section" id="films">
+          <h2>Gulmarg on film</h2>
+          <p className="gw-section-lead">
+            Short films from our Gulmarg trips. Watch them on{" "}
+            <a href={instagramHref} target="_blank" rel="noopener noreferrer">
+              Instagram @worldcompass_holidays
+            </a>
+            .
+          </p>
+          <div className="gw-reels">
+            {gulmargFilms.map((film) => (
+              <a className="gw-reel" key={film.href} href={instagramHref} target="_blank" rel="noopener noreferrer">
+                <img src={film.image} alt="" style={{ objectPosition: film.focus }} />
+                <span className="gw-reel__play" aria-hidden="true" />
+                <span className="gw-reel__caption">
+                  <span>Reel</span>
+                  <strong>{film.title}</strong>
+                </span>
+              </a>
+            ))}
           </div>
         </section>
 
@@ -432,7 +479,7 @@ export default async function GulmargWinterPage() {
           <h2>Questions</h2>
           <details>
             <summary>Is ₹15,999 per person or for the room?</summary>
-            <p>Per person, for two adults sharing one room, in January and February. Two people pay ₹31,998 before GST, flights, and Gondola tickets. GST is extra.</p>
+            <p>Per person, the New Year offer rate, for two adults sharing one room, in January and February. The usual rate is ₹19,999. Two people pay ₹31,998 before GST, flights, and Gondola tickets. GST is extra.</p>
           </details>
           <details>
             <summary>Is the cab private?</summary>
