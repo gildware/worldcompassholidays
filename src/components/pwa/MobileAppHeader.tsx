@@ -7,6 +7,7 @@ import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { CatalogSearch } from "@/components/pwa/CatalogSearch";
 import { BrandMark } from "@/components/worldcompassholiday/BrandLogo";
+import { isCampaignLanding } from "@/lib/campaign-landings";
 
 function SearchIcon() {
   return (
@@ -84,7 +85,7 @@ export function MobileAppHeader() {
     };
   }, [open, pathname]);
 
-  if (pathname.startsWith("/admin")) return null;
+  if (pathname.startsWith("/admin") || isCampaignLanding(pathname)) return null;
 
   const searching = open ? " is-searching" : "";
 

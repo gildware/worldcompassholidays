@@ -19,6 +19,7 @@ export default function robots(): MetadataRoute.Robots {
           "/demo/",
           "/rentals/*/book",
           "/visa-services/apply-demo",
+          "/kashmir-new-year-gulmarg/thank-you",
         ],
       },
     ],

@@ -2,7 +2,12 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   async redirects() {
-    return [{ source: "/visa", destination: "/visa-services", permanent: true }];
+    return [
+      { source: "/visa", destination: "/visa-services", permanent: true },
+      { source: "/gulmarg-winter", destination: "/kashmir-new-year-gulmarg", permanent: true },
+      { source: "/gulmarg-snow", destination: "/kashmir-new-year-gulmarg", permanent: true },
+      { source: "/kashmir-new-year-2027", destination: "/kashmir-new-year-gulmarg", permanent: true },
+    ];
   },
   env: {
     NEXT_PUBLIC_MAP_API_KEY: process.env.MAP_API_KEY ?? "",

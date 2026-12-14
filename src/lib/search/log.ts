@@ -9,6 +9,7 @@ export const searchSources = [
   "bikes",
   "buses",
   "destinations",
+  "landing",
 ] as const;
 
 export type SearchSource = (typeof searchSources)[number];
@@ -21,6 +22,7 @@ export const searchSourceLabel: Record<SearchSource, string> = {
   bikes: "Bikes",
   buses: "Buses",
   destinations: "Destinations",
+  landing: "Landing pages",
 };
 
 function one(value: string | string[] | undefined) {

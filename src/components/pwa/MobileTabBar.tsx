@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useI18n } from "@/components/i18n/I18nProvider";
+import { isCampaignLanding } from "@/lib/campaign-landings";
 
 type TabIcon = "home" | "hotels" | "tours" | "bikes" | "cars" | "buses" | "more" | "account" | "visa" | "meet" | "about" | "help" | "contact" | "pages";
 
@@ -252,7 +253,7 @@ export function MobileTabBar() {
     };
   }, [moreOpen]);
 
-  if (pathname.startsWith("/admin")) return null;
+  if (pathname.startsWith("/admin") || isCampaignLanding(pathname)) return null;
 
   return (
     <nav className="mobile-tabbar app-chrome-mobile" aria-label={messages.nav.home}>
