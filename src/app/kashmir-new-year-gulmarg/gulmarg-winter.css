@@ -551,103 +551,6 @@
   color: #eadcc4;
 }
 
-.gw-reels {
-  display: grid;
-  grid-auto-columns: 72%;
-  grid-auto-flow: column;
-  gap: 12px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  padding-bottom: 4px;
-}
-
-.gw-reel {
-  position: relative;
-  display: block;
-  aspect-ratio: 9 / 16;
-  overflow: hidden;
-  border-radius: 22px;
-  background: #14352c;
-  scroll-snap-align: start;
-  color: #f7f3eb;
-  text-decoration: none;
-}
-
-.gw-reel img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform: scale(1.04);
-}
-
-.gw-reel__play {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 68px;
-  height: 68px;
-  border: 2px solid rgba(255, 252, 247, 0.9);
-  border-radius: 50%;
-  background: rgba(20, 53, 44, 0.55);
-  transform: translate(-50%, -58%);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
-}
-
-.gw-reel__play::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 54%;
-  width: 0;
-  height: 0;
-  border-style: solid;
-  border-width: 10px 0 10px 16px;
-  border-color: transparent transparent transparent #fffcf7;
-  transform: translate(-50%, -50%);
-}
-
-.gw-reel__caption {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 64px 16px 16px;
-  background: linear-gradient(transparent, rgba(8, 18, 14, 0.88));
-}
-
-.gw-reel__caption span {
-  color: #eadcc4;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.gw-reel__caption strong {
-  font-family: var(--font-gw), Georgia, serif;
-  font-size: 26px;
-  font-weight: 500;
-  line-height: 1.05;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .gw-reel img {
-    animation: gw-reel-drift 14s ease-in-out infinite alternate;
-  }
-}
-
-@keyframes gw-reel-drift {
-  from {
-    transform: scale(1.02);
-  }
-  to {
-    transform: scale(1.1);
-  }
-}
-
 .gw-section-lead a {
   color: var(--forest);
   font-weight: 700;
@@ -1238,8 +1141,10 @@
   }
 
   .gw-packages article[data-bento="best"] img {
-    height: auto;
-    align-self: start;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
   }
 
   .gw-packages article[data-bento="best"] > div {
@@ -1252,12 +1157,6 @@
 
   .gw-days--honeymoon {
     grid-template-columns: 1fr 1fr;
-  }
-
-  .gw-reels {
-    grid-auto-flow: unset;
-    grid-template-columns: repeat(3, 1fr);
-    overflow: visible;
   }
 
   .gw .gulmarg-lp__form-row {

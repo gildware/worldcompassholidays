@@ -29,26 +29,6 @@ const display = Cormorant_Garamond({
 const phoneDisplay = "+91 70064 22204";
 const phoneHref = "tel:+917006422204";
 const instagramHref = "https://www.instagram.com/worldcompass_holidays/";
-const gulmargFilms = [
-  {
-    title: "Gulmarg Gondola",
-    href: "/tours/gulmarg-skiing-holiday",
-    image: "/uploads/tours/gulmarg-skiing-holiday-g3.jpg",
-    focus: "62% 28%",
-  },
-  {
-    title: "Ski mountains",
-    href: "/tours/gulmarg-beginner-ski-package",
-    image: "/uploads/tours/gulmarg-beginner-ski-package-g4.jpg",
-    focus: "center 42%",
-  },
-  {
-    title: "Snow meadow",
-    href: "/tours/family-snow-gulmarg-special",
-    image: "/uploads/tours/gulmarg-beginner-ski-package-g3.jpg",
-    focus: "88% 40%",
-  },
-];
 const photo = "/uploads/tours/gulmarg-beginner-ski-package-g1.jpg";
 const gulmargHotel = "/uploads/hotels/mama-palace-gulmarg-cover.jpg";
 const srinagarHotel = "/uploads/hotels/milan-srinagar-cover.jpg";
@@ -377,29 +357,6 @@ export default async function GulmargWinterPage() {
                 <span>The solo package includes one beginner lesson and kit for that day. On the other packages the lesson is arranged, and the fee is paid to the ski school.</span>
               </figcaption>
             </figure>
-          </div>
-        </section>
-
-        <section className="gw-section" id="films">
-          <h2>Gulmarg on film</h2>
-          <p className="gw-section-lead">
-            Short films from our Gulmarg trips. Watch them on{" "}
-            <a href={instagramHref} target="_blank" rel="noopener noreferrer">
-              Instagram @worldcompass_holidays
-            </a>
-            .
-          </p>
-          <div className="gw-reels">
-            {gulmargFilms.map((film) => (
-              <a className="gw-reel" key={film.href} href={instagramHref} target="_blank" rel="noopener noreferrer">
-                <img src={film.image} alt="" style={{ objectPosition: film.focus }} />
-                <span className="gw-reel__play" aria-hidden="true" />
-                <span className="gw-reel__caption">
-                  <span>Reel</span>
-                  <strong>{film.title}</strong>
-                </span>
-              </a>
-            ))}
           </div>
         </section>
 
