@@ -108,24 +108,32 @@ async function uploadCloudinaryDocument(
   const safeFolder = folder.replace(/[^a-z0-9/_-]/gi, "").replace(/^\/+|\/+$/g, "");
   const targetFolder = [config.folder, safeFolder].filter(Boolean).join("/");
   const buffer = Buffer.from(await file.arrayBuffer());
-  const result = await new Promise<{ secure_url: string; public_id: string }>(
-    (resolve, reject) => {
-      const stream = cloudinary.uploader.upload_stream(
-        { folder: targetFolder, resource_type: resourceType },
-        (error, uploaded) => {
-          if (error || !uploaded) {
-            reject(error ?? new Error("Upload failed."));
-            return;
-          }
-          resolve({
-            secure_url: uploaded.secure_url,
-            public_id: uploaded.public_id,
-          });
-        },
-      );
-      stream.end(buffer);
-    },
-  );
+  const mimeType =
+    file.type ||
+    (resourceType === "image" ? "image/jpeg" : "application/octet-stream");
+  const dataUri = `data:${mimeType};base64,${buffer.toString("base64")}`;
+  let uploaded: { secure_url?: string; public_id?: string };
+  try {
+    uploaded = await cloudinary.uploader.upload(dataUri, {
+      folder: targetFolder,
+      resource_type: resourceType,
+    });
+  } catch (error) {
+    const message =
+      error instanceof Error
+        ? error.message
+        : error && typeof error === "object" && "message" in error
+          ? String((error as { message?: unknown }).message ?? "")
+          : "";
+    throw new Error(message.trim() || "Upload failed.");
+  }
+  if (!uploaded?.secure_url || !uploaded.public_id) {
+    throw new Error("Upload failed.");
+  }
+  const result = {
+    secure_url: uploaded.secure_url,
+    public_id: uploaded.public_id,
+  };
   return {
     url: result.secure_url,
     key: result.public_id,

@@ -13,6 +13,60 @@ function configure() {
   return config;
 }
 
+/** Cloudinary often returns plain objects, not Error instances. */
+function cloudinaryError(error: unknown, fallback = "Cloudinary upload failed."): Error {
+  if (error instanceof Error) return error;
+  if (error && typeof error === "object" && "message" in error) {
+    const message = String((error as { message?: unknown }).message ?? "").trim();
+    if (message) return new Error(message);
+  }
+  if (typeof error === "string" && error.trim()) return new Error(error.trim());
+  return new Error(fallback);
+}
+
+function mimeForUpload(fileName: string, fallback = "image/jpeg") {
+  const lower = fileName.toLowerCase();
+  if (lower.endsWith(".png")) return "image/png";
+  if (lower.endsWith(".webp")) return "image/webp";
+  if (lower.endsWith(".gif")) return "image/gif";
+  if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
+  return fallback;
+}
+
+/**
+ * Prefer data-URI upload over upload_stream. Stream uploads have failed in
+ * Next.js production builds even when credentials are valid.
+ */
+async function uploadBuffer(options: {
+  buffer: Buffer;
+  folder?: string;
+  publicId?: string;
+  mimeType?: string;
+  overwrite?: boolean;
+}): Promise<{ secure_url: string; public_id: string }> {
+  const mimeType = options.mimeType || "image/jpeg";
+  const dataUri = `data:${mimeType};base64,${options.buffer.toString("base64")}`;
+  try {
+    const uploaded = await cloudinary.uploader.upload(dataUri, {
+      folder: options.folder,
+      public_id: options.publicId,
+      overwrite: options.overwrite,
+      unique_filename: options.publicId ? false : undefined,
+      resource_type: "image",
+      invalidate: options.overwrite ? true : undefined,
+    });
+    if (!uploaded?.secure_url || !uploaded.public_id) {
+      throw new Error("Cloudinary upload failed.");
+    }
+    return {
+      secure_url: uploaded.secure_url,
+      public_id: uploaded.public_id,
+    };
+  } catch (error) {
+    throw cloudinaryError(error);
+  }
+}
+
 export async function uploadCloudinaryImage({
   file,
   folder,
@@ -21,37 +75,15 @@ export async function uploadCloudinaryImage({
   const buffer = Buffer.from(await file.arrayBuffer());
   const safeFolder = folder.replace(/[^a-z0-9/_-]/gi, "").replace(/^\/+|\/+$/g, "");
   const targetFolder = pathJoin(config.folder, safeFolder);
+  const mimeType =
+    file.type && file.type.startsWith("image/")
+      ? file.type
+      : mimeForUpload(file.name || "upload.jpg");
 
-  const result = await new Promise<{
-    secure_url: string;
-    public_id: string;
-  }>((resolve, reject) => {
-    let settled = false;
-    const fail = (error: unknown) => {
-      if (settled) return;
-      settled = true;
-      reject(error instanceof Error ? error : new Error("Cloudinary upload failed."));
-    };
-    const stream = cloudinary.uploader.upload_stream(
-      {
-        folder: targetFolder,
-        resource_type: "image",
-      },
-      (error, uploaded) => {
-        if (error || !uploaded) {
-          fail(error ?? new Error("Cloudinary upload failed."));
-          return;
-        }
-        if (settled) return;
-        settled = true;
-        resolve({
-          secure_url: uploaded.secure_url,
-          public_id: uploaded.public_id,
-        });
-      },
-    );
-    stream.on("error", fail);
-    stream.end(buffer);
+  const result = await uploadBuffer({
+    buffer,
+    folder: targetFolder,
+    mimeType,
   });
 
   return {
@@ -67,39 +99,12 @@ export async function uploadCloudinaryBuffer(options: {
 }): Promise<UploadedImage> {
   configure();
   const publicId = options.publicId.replace(/^\/+|\/+$/g, "");
-  const result = await new Promise<{ secure_url: string; public_id: string }>(
-    (resolve, reject) => {
-      let settled = false;
-      const fail = (error: unknown) => {
-        if (settled) return;
-        settled = true;
-        reject(error instanceof Error ? error : new Error("Cloudinary upload failed."));
-      };
-      const stream = cloudinary.uploader.upload_stream(
-        {
-          public_id: publicId,
-          overwrite: true,
-          unique_filename: false,
-          resource_type: "image",
-          invalidate: true,
-        },
-        (error, uploaded) => {
-          if (error || !uploaded) {
-            fail(error ?? new Error("Cloudinary upload failed."));
-            return;
-          }
-          if (settled) return;
-          settled = true;
-          resolve({
-            secure_url: uploaded.secure_url,
-            public_id: uploaded.public_id,
-          });
-        },
-      );
-      stream.on("error", fail);
-      stream.end(options.buffer);
-    },
-  );
+  const result = await uploadBuffer({
+    buffer: options.buffer,
+    publicId,
+    mimeType: "image/jpeg",
+    overwrite: true,
+  });
 
   return {
     url: result.secure_url,
