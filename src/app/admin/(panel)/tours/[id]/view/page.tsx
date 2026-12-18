@@ -97,6 +97,7 @@ export default async function AdminTourViewPage({
       canManage={can(user, "tours.manage")}
       tour={{
         id: tour.id,
+        slug: tour.slug,
         title: tour.title,
         summary: tour.summary,
         category: categoryItem?.title || tour.category,

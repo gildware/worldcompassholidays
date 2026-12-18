@@ -1,8 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useMemo, useState } from "react";
-import { deleteTour } from "@/actions/tours";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useState,
+  type FocusEvent,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
+import { createPortal } from "react-dom";
+import { deleteTour, setTourPublished } from "@/actions/tours";
 import { Badge } from "@/components/ui/Card";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -84,30 +94,114 @@ function ActionPill({
   children,
   href,
   onClick,
+  disabled,
 }: {
   label: string;
-  tone: "view" | "edit" | "delete";
-  children: React.ReactNode;
+  tone: "view" | "edit" | "delete" | "publish" | "unpublish";
+  children: ReactNode;
   href?: string;
   onClick?: () => void;
+  disabled?: boolean;
 }) {
+  const tipId = useId();
+  const [tip, setTip] = useState<{ top: number; left: number } | null>(null);
   const tones = {
     view: "border-brand/30 bg-brand-soft text-brand hover:bg-brand/15",
     edit: "border-line bg-white text-navy hover:bg-surface",
     delete: "border-red-200 bg-white text-red-700 hover:bg-red-50",
+    publish: "border-emerald-200 bg-white text-emerald-800 hover:bg-emerald-50",
+    unpublish: "border-amber-200 bg-white text-amber-800 hover:bg-amber-50",
   };
-  const className = `inline-flex h-7 w-7 items-center justify-center rounded-full border ${tones[tone]}`;
+  const className = `inline-flex h-7 w-7 items-center justify-center rounded-full border disabled:cursor-not-allowed disabled:opacity-50 ${tones[tone]}`;
+
+  function showTip(target: HTMLElement) {
+    const rect = target.getBoundingClientRect();
+    setTip({
+      top: rect.top + rect.height / 2,
+      left: rect.left - 8,
+    });
+  }
+
+  function hideTip() {
+    setTip(null);
+  }
+
+  const tipPortal =
+    tip && typeof document !== "undefined"
+      ? createPortal(
+          <span
+            id={tipId}
+            role="tooltip"
+            className="pointer-events-none fixed z-[200] -translate-x-full -translate-y-1/2 whitespace-nowrap rounded-md bg-navy px-2 py-1 text-[11px] font-medium text-white shadow-md"
+            style={{ top: tip.top, left: tip.left }}
+          >
+            {label}
+          </span>,
+          document.body,
+        )
+      : null;
+
+  const handlers = {
+    onMouseEnter: (event: MouseEvent<HTMLElement>) => {
+      showTip(event.currentTarget);
+    },
+    onMouseLeave: hideTip,
+    onFocus: (event: FocusEvent<HTMLElement>) => {
+      showTip(event.currentTarget);
+    },
+    onBlur: hideTip,
+  };
+
   if (href) {
+    // Hard navigation for view — Next 16 soft nav + panel loading.tsx can hang.
+    if (tone === "view") {
+      return (
+        <>
+          <a
+            href={href}
+            aria-label={label}
+            aria-describedby={tip ? tipId : undefined}
+            className={className}
+            {...handlers}
+          >
+            {children}
+          </a>
+          {tipPortal}
+        </>
+      );
+    }
     return (
-      <Link href={href} aria-label={label} className={className}>
-        {children}
-      </Link>
+      <>
+        <Link
+          href={href}
+          prefetch={false}
+          aria-label={label}
+          aria-describedby={tip ? tipId : undefined}
+          className={className}
+          {...handlers}
+        >
+          {children}
+        </Link>
+        {tipPortal}
+      </>
     );
   }
+
   return (
-    <button type="button" aria-label={label} onClick={onClick} className={className}>
-      {children}
-    </button>
+    <>
+      <button
+        type="button"
+        aria-label={label}
+        aria-describedby={tip ? tipId : undefined}
+        onClick={onClick}
+        disabled={disabled}
+        className={className}
+        {...handlers}
+      >
+        {children}
+      </button>
+      {tipPortal}
+    </>
   );
 }
 
@@ -151,6 +245,47 @@ function TrashIcon() {
   );
 }
 
+function UnpublishIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" aria-hidden>
+      <path
+        d="M2 2.5 14 13.5"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
+      <path
+        d="M6.2 4.2C6.8 3.9 7.4 3.5 8 3.5c4.2 0 6.5 4.5 6.5 4.5a11 11 0 0 1-2.1 2.5M3.4 5.8A11 11 0 0 0 1.5 8S3.8 12.5 8 12.5c.7 0 1.4-.1 2-.4"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="8" cy="8" r="1.8" stroke="currentColor" strokeWidth="1.3" />
+    </svg>
+  );
+}
+
+function PublishIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" aria-hidden>
+      <circle cx="8" cy="8" r="5.5" stroke="currentColor" strokeWidth="1.3" />
+      <path
+        d="M8 2.5v11M2.5 8h11"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
+      <path
+        d="M3.2 5.2c1.4.7 3.1 1.1 4.8 1.1s3.4-.4 4.8-1.1M3.2 10.8c1.4-.7 3.1-1.1 4.8-1.1s3.4.4 4.8 1.1"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 export function ToursWorkspace({
   tours,
   destinations,
@@ -170,14 +305,30 @@ export function ToursWorkspace({
   const [destinationFilter, setDestinationFilter] = useState("all");
   const [sortKey, setSortKey] = useState<SortKey>("title");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
+  const [rows, setRows] = useState(tours);
   const [deleting, setDeleting] = useState<TourRow | null>(null);
+  const [publishing, setPublishing] = useState<TourRow | null>(null);
+  const [unpublishing, setUnpublishing] = useState<TourRow | null>(null);
+  const [statusError, setStatusError] = useState<string | null>(null);
   const closeDelete = useCallback(() => setDeleting(null), []);
+  const closePublishing = useCallback(() => {
+    setPublishing(null);
+    setStatusError(null);
+  }, []);
+  const closeUnpublish = useCallback(() => {
+    setUnpublishing(null);
+    setStatusError(null);
+  }, []);
 
-  const hasUnassigned = tours.some((tour) => !tour.destinationId);
+  useEffect(() => {
+    setRows(tours);
+  }, [tours]);
+
+  const hasUnassigned = rows.some((tour) => !tour.destinationId);
 
   const filtered = useMemo(() => {
     const needle = debouncedQuery.trim().toLowerCase();
-    const rows = tours.filter((tour) => {
+    const list = rows.filter((tour) => {
       if (statusFilter === "published" && !tour.published) return false;
       if (statusFilter === "draft" && tour.published) return false;
       if (destinationFilter === "none" && tour.destinationId) return false;
@@ -220,7 +371,7 @@ export function ToursWorkspace({
       }
     };
 
-    return rows.slice().sort((a, b) => {
+    return list.slice().sort((a, b) => {
       const left = value(a);
       const right = value(b);
       const compared =
@@ -233,10 +384,10 @@ export function ToursWorkspace({
   }, [
     debouncedQuery,
     destinationFilter,
+    rows,
     sortDir,
     sortKey,
     statusFilter,
-    tours,
   ]);
 
   const filtersActive =
@@ -367,13 +518,13 @@ export function ToursWorkspace({
           </button>
         ) : null}
         <p className="text-xs text-muted lg:ml-auto">
-          {filtered.length} of {tours.length}
+          {filtered.length} of {rows.length}
           {filtersActive ? " match" : ""}
         </p>
       </div>
 
       <div className="overflow-x-auto rounded-lg border border-line bg-white">
-        <table className="w-full min-w-[64rem] border-collapse text-sm">
+        <table className="w-full min-w-[56rem] border-collapse text-sm">
           <thead className="border-b border-line bg-surface">
             <tr>
               <th scope="col" className="w-16 px-3 py-2.5">
@@ -422,13 +573,16 @@ export function ToursWorkspace({
                 sortDir={sortDir}
                 onSort={toggleSort}
               />
-              <th scope="col" className="px-3 py-2.5 text-right">
+              <th
+                scope="col"
+                className="sticky right-0 z-10 bg-surface px-3 py-2.5 text-right shadow-[-6px_0_8px_-6px_rgba(15,23,42,0.18)]"
+              >
                 <span className="text-xs font-semibold text-navy">Actions</span>
               </th>
             </tr>
           </thead>
           <tbody>
-            {tours.length === 0 ? (
+            {rows.length === 0 ? (
               <tr>
                 <td
                   colSpan={8}
@@ -465,12 +619,12 @@ export function ToursWorkspace({
                     )}
                   </td>
                   <td className="px-3 py-2">
-                    <Link
+                    <a
                       href={`/admin/tours/${tour.id}/view`}
                       className="font-semibold text-navy hover:text-brand hover:underline"
                     >
                       {tour.title}
-                    </Link>
+                    </a>
                     <p className="line-clamp-1 max-w-xs text-xs text-muted">
                       {tour.summary || "—"}
                     </p>
@@ -492,8 +646,8 @@ export function ToursWorkspace({
                       <Badge tone="warning">Draft</Badge>
                     )}
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="flex justify-end gap-1.5">
+                  <td className="sticky right-0 z-20 overflow-visible bg-white px-3 py-2 shadow-[-6px_0_8px_-6px_rgba(15,23,42,0.18)]">
+                    <div className="relative z-20 flex justify-end gap-1.5 overflow-visible">
                       <ActionPill
                         label="View"
                         tone="view"
@@ -508,6 +662,30 @@ export function ToursWorkspace({
                           href={`/admin/tours/${tour.id}`}
                         >
                           <PencilIcon />
+                        </ActionPill>
+                      ) : null}
+                      {canManage && tour.published ? (
+                        <ActionPill
+                          label="Unpublish"
+                          tone="unpublish"
+                          onClick={() => {
+                            setStatusError(null);
+                            setUnpublishing(tour);
+                          }}
+                        >
+                          <UnpublishIcon />
+                        </ActionPill>
+                      ) : null}
+                      {canManage && !tour.published ? (
+                        <ActionPill
+                          label="Publish"
+                          tone="publish"
+                          onClick={() => {
+                            setStatusError(null);
+                            setPublishing(tour);
+                          }}
+                        >
+                          <PublishIcon />
                         </ActionPill>
                       ) : null}
                       {canManage ? (
@@ -541,6 +719,72 @@ export function ToursWorkspace({
         action={deleting ? deleteTour : undefined}
         fields={deleting ? { tourId: deleting.id } : undefined}
       />
+
+      <ConfirmDialog
+        open={Boolean(publishing)}
+        onClose={closePublishing}
+        title="Publish this tour?"
+        description={
+          publishing
+            ? `“${publishing.title}” will go live on the public site.`
+            : ""
+        }
+        confirmLabel="Publish"
+        confirmVariant="primary"
+        onConfirm={
+          publishing
+            ? async () => {
+                const tourId = publishing.id;
+                setStatusError(null);
+                const result = await setTourPublished(tourId, true);
+                if (result.error) {
+                  setStatusError(result.error);
+                  throw new Error(result.error);
+                }
+                setRows((current) =>
+                  current.map((tour) =>
+                    tour.id === tourId ? { ...tour, published: true } : tour,
+                  ),
+                );
+              }
+            : undefined
+        }
+      />
+
+      <ConfirmDialog
+        open={Boolean(unpublishing)}
+        onClose={closeUnpublish}
+        title="Unpublish this tour?"
+        description={
+          unpublishing
+            ? `“${unpublishing.title}” will leave the public site and move back to draft.`
+            : ""
+        }
+        confirmLabel="Unpublish"
+        onConfirm={
+          unpublishing
+            ? async () => {
+                const tourId = unpublishing.id;
+                setStatusError(null);
+                const result = await setTourPublished(tourId, false);
+                if (result.error) {
+                  setStatusError(result.error);
+                  throw new Error(result.error);
+                }
+                setRows((current) =>
+                  current.map((tour) =>
+                    tour.id === tourId ? { ...tour, published: false } : tour,
+                  ),
+                );
+              }
+            : undefined
+        }
+      />
+      {statusError ? (
+        <p className="text-xs text-red-700" role="alert">
+          {statusError}
+        </p>
+      ) : null}
     </div>
   );
 }

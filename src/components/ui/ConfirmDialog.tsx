@@ -12,6 +12,7 @@ type ConfirmDialogProps = {
   description: string;
   confirmLabel?: string;
   cancelLabel?: string;
+  confirmVariant?: "danger" | "primary";
   /** Server action bound to a form (preferred for deletes). */
   action?: (formData: FormData) => void | Promise<void>;
   /** Hidden fields posted with the server action. */
@@ -20,10 +21,16 @@ type ConfirmDialogProps = {
   onConfirm?: () => void | Promise<void>;
 };
 
-function ConfirmSubmit({ label }: { label: string }) {
+function ConfirmSubmit({
+  label,
+  variant,
+}: {
+  label: string;
+  variant: "danger" | "primary";
+}) {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" variant="danger" disabled={pending}>
+    <Button type="submit" variant={variant} disabled={pending}>
       {pending ? "Working…" : label}
     </Button>
   );
@@ -36,6 +43,7 @@ export function ConfirmDialog({
   description,
   confirmLabel = "Delete",
   cancelLabel = "Cancel",
+  confirmVariant = "danger",
   action,
   fields,
   onConfirm,
@@ -66,7 +74,7 @@ export function ConfirmDialog({
           <Button type="button" variant="secondary" onClick={onClose}>
             {cancelLabel}
           </Button>
-          <ConfirmSubmit label={confirmLabel} />
+          <ConfirmSubmit label={confirmLabel} variant={confirmVariant} />
         </form>
       ) : (
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
@@ -76,7 +84,7 @@ export function ConfirmDialog({
           {onConfirm ? (
             <Button
               type="button"
-              variant="danger"
+              variant={confirmVariant}
               disabled={pendingClient}
               onClick={() => {
                 startTransition(async () => {

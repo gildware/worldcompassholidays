@@ -701,6 +701,33 @@ export async function setTourFeatured(tourId: string, featured: boolean) {
   return { error: null as string | null };
 }
 
+export async function setTourPublished(tourId: string, published: boolean) {
+  await requirePermission("tours.manage");
+  const tour = await prisma.tour.findUnique({
+    where: { id: tourId },
+    select: {
+      id: true,
+      slug: true,
+      published: true,
+      destination: { select: { slug: true } },
+    },
+  });
+  if (!tour) return { error: "Tour not found." };
+  if (tour.published === published) {
+    return { error: null as string | null };
+  }
+
+  await prisma.tour.update({
+    where: { id: tourId },
+    data: { published },
+  });
+  revalidateTourPaths(tour.destination?.slug);
+  if (tour.slug) revalidatePath(`/tours/${tour.slug}`);
+  revalidatePath(`/admin/tours/${tourId}`);
+  revalidatePath(`/admin/tours/${tourId}/view`);
+  return { error: null as string | null };
+}
+
 export async function deleteTour(formData: FormData) {
   await requirePermission("tours.manage");
   const tourId = String(formData.get("tourId") ?? "");

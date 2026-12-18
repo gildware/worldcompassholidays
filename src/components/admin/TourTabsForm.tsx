@@ -9,7 +9,7 @@ import {
 } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { saveTour } from "@/actions/tours";
+import { saveTour, setTourPublished } from "@/actions/tours";
 import { HtmlEditor } from "@/components/admin/HtmlEditor";
 import { LanguageTabs } from "@/components/admin/LanguageTabs";
 import type { Locale } from "@/i18n/locales";
@@ -22,6 +22,7 @@ import { Field } from "@/components/forms/Field";
 import { FieldHelp } from "@/components/forms/FieldHelp";
 import { FormMessage } from "@/components/forms/FormMessage";
 import { Button, ButtonLink } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { ImageUploader } from "@/components/ui/ImageUploader";
 import { tourImageFrames } from "@/lib/tours/image-frames";
 import { MultiSearchableSelect, SearchableSelect } from "@/components/ui/SearchableSelect";
@@ -451,12 +452,16 @@ export function TourTabsForm({
     return pin ? { ...initial, ...pin } : initial;
   });
   const [tourId, setTourId] = useState<string | null>(tour?.id ?? null);
+  const [published, setPublished] = useState(Boolean(tour?.published));
   const [imageBusy, setImageBusy] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [saveMode, setSaveMode] = useState<
-    "continue" | "draft" | "publish" | null
+    "continue" | "draft" | "publish" | "unpublish" | null
   >(null);
+  const [confirmAction, setConfirmAction] = useState<"publish" | "unpublish" | null>(
+    null,
+  );
   const pendingFocusRef = useRef<string | null>(null);
   const pendingContinueRef = useRef(false);
   const pendingDraftRef = useRef(false);
@@ -485,6 +490,8 @@ export function TourTabsForm({
     }
 
     if (pendingDraftRef.current || pendingPublishRef.current) {
+      if (pendingPublishRef.current) setPublished(true);
+      if (pendingDraftRef.current) setPublished(false);
       pendingDraftRef.current = false;
       pendingPublishRef.current = false;
       setSaveMode(null);
@@ -911,8 +918,7 @@ export function TourTabsForm({
     }
 
     // Keep a live tour published when it is still complete.
-    const keepPublished =
-      isEdit && Boolean(tour?.published) && isPublishable;
+    const keepPublished = isEdit && published && isPublishable;
 
     setFormError(null);
     setFieldErrors({});
@@ -943,7 +949,7 @@ export function TourTabsForm({
     startTransition(() => action(buildFormData(false)));
   }
 
-  function publish() {
+  function requestPublish() {
     if (imageBusy) {
       setFormError("Wait for image uploads to finish.");
       return;
@@ -958,11 +964,48 @@ export function TourTabsForm({
 
     setFormError(null);
     setFieldErrors({});
+    setConfirmAction("publish");
+  }
+
+  function publish() {
+    setFormError(null);
+    setFieldErrors({});
     setSaveMode("publish");
     pendingContinueRef.current = false;
     pendingDraftRef.current = false;
     pendingPublishRef.current = true;
     startTransition(() => action(buildFormData(true)));
+  }
+
+  function requestUnpublish() {
+    if (!tourId || !published) return;
+    if (imageBusy) {
+      setFormError("Wait for image uploads to finish.");
+      return;
+    }
+
+    setFormError(null);
+    setFieldErrors({});
+    setConfirmAction("unpublish");
+  }
+
+  function unpublish() {
+    if (!tourId || !published) return;
+
+    setFormError(null);
+    setFieldErrors({});
+    setSaveMode("unpublish");
+    startTransition(async () => {
+      const result = await setTourPublished(tourId, false);
+      if (result.error) {
+        setFormError(result.error);
+        setSaveMode(null);
+        return;
+      }
+      setPublished(false);
+      setSaveMode(null);
+      router.refresh();
+    });
   }
 
   function updateItinerary(index: number, next: Partial<ItineraryItem>) {
@@ -1022,7 +1065,7 @@ export function TourTabsForm({
   }
 
   return (
-    <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col gap-3 overflow-hidden">
+    <div className="flex min-h-[32rem] w-full min-w-0 flex-1 flex-col gap-3">
       <div className="shrink-0 space-y-2">
         <LanguageTabs
           locale={locale}
@@ -1053,7 +1096,7 @@ export function TourTabsForm({
         </p>
       ) : null}
 
-      <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-line bg-white">
+      <div className="flex min-h-[28rem] w-full min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-line bg-white">
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
           <div className="min-w-0">
             <h2 className="text-sm font-semibold text-navy">
@@ -1064,17 +1107,31 @@ export function TourTabsForm({
             </p>
           </div>
           {isEdit ? (
-            <Button
-              type="button"
-              size="sm"
-              className="shrink-0"
-              onClick={publish}
-              disabled={pending || imageBusy}
-            >
-              {pending && saveMode === "publish"
-                ? "Publishing…"
-                : "Save and publish"}
-            </Button>
+            <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+              {published ? (
+                <Button
+                  type="button"
+                  variant="dangerOutline"
+                  size="sm"
+                  onClick={requestUnpublish}
+                  disabled={pending || imageBusy}
+                >
+                  {pending && saveMode === "unpublish"
+                    ? "Unpublishing…"
+                    : "Unpublish"}
+                </Button>
+              ) : null}
+              <Button
+                type="button"
+                size="sm"
+                onClick={requestPublish}
+                disabled={pending || imageBusy}
+              >
+                {pending && saveMode === "publish"
+                  ? "Publishing…"
+                  : "Save and publish"}
+              </Button>
+            </div>
           ) : null}
         </div>
 
@@ -2073,7 +2130,7 @@ export function TourTabsForm({
               <Button
                 type="button"
                 size="sm"
-                onClick={publish}
+                onClick={requestPublish}
                 disabled={pending || imageBusy}
               >
                 {pending && saveMode === "publish"
@@ -2084,6 +2141,36 @@ export function TourTabsForm({
           </div>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={confirmAction === "publish"}
+        onClose={() => setConfirmAction(null)}
+        title="Publish this tour?"
+        description={
+          draft.title.trim()
+            ? `“${draft.title.trim()}” will go live on the public site.`
+            : "This tour will go live on the public site."
+        }
+        confirmLabel="Publish"
+        confirmVariant="primary"
+        onConfirm={async () => {
+          publish();
+        }}
+      />
+      <ConfirmDialog
+        open={confirmAction === "unpublish"}
+        onClose={() => setConfirmAction(null)}
+        title="Unpublish this tour?"
+        description={
+          draft.title.trim()
+            ? `“${draft.title.trim()}” will leave the public site and move back to draft.`
+            : "This tour will leave the public site and move back to draft."
+        }
+        confirmLabel="Unpublish"
+        onConfirm={async () => {
+          unpublish();
+        }}
+      />
     </div>
   );
 }

@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useState, useTransition, type ReactNode } from "react";
-import { setTourFeatured } from "@/actions/tours";
+import { setTourFeatured, setTourPublished } from "@/actions/tours";
 import { Badge } from "@/components/ui/Card";
-import { ButtonLink } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { formatMoney } from "@/lib/format";
 import type { DurationUnit, PriceDiscount } from "@/lib/tours/json";
 
@@ -31,6 +32,7 @@ type LabeledItem = {
 
 export type TourViewData = {
   id: string;
+  slug: string;
   title: string;
   summary: string;
   descriptionHtml: string;
@@ -134,8 +136,18 @@ export function TourView({
   canManage: boolean;
 }) {
   const [featured, setFeatured] = useState(tour.isFeatured);
+  const [published, setPublished] = useState(tour.published);
   const [featureError, setFeatureError] = useState<string | null>(null);
+  const [publishError, setPublishError] = useState<string | null>(null);
+  const [confirmAction, setConfirmAction] = useState<"publish" | "unpublish" | null>(
+    null,
+  );
   const [featurePending, startFeature] = useTransition();
+
+  useEffect(() => {
+    setFeatured(tour.isFeatured);
+    setPublished(tour.published);
+  }, [tour.isFeatured, tour.published]);
   const story = tour.descriptionHtml.trim();
   const cover = tour.bannerUrl || tour.imageUrl || "";
   const places =
@@ -153,8 +165,8 @@ export function TourView({
           ← Tours
         </Link>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge tone={tour.published ? "success" : "warning"}>
-            {tour.published ? "Published" : "Draft"}
+          <Badge tone={published ? "success" : "warning"}>
+            {published ? "Published" : "Draft"}
           </Badge>
           {canManage ? (
             <button
@@ -199,6 +211,42 @@ export function TourView({
           ) : featured ? (
             <Badge tone="brand">Featured</Badge>
           ) : null}
+          {published && tour.slug ? (
+            <ButtonLink
+              href={`/tours/${tour.slug}`}
+              variant="secondary"
+              size="sm"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              View on website
+            </ButtonLink>
+          ) : null}
+          {canManage && published ? (
+            <Button
+              type="button"
+              variant="dangerOutline"
+              size="sm"
+              onClick={() => {
+                setPublishError(null);
+                setConfirmAction("unpublish");
+              }}
+            >
+              Unpublish
+            </Button>
+          ) : null}
+          {canManage && !published ? (
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => {
+                setPublishError(null);
+                setConfirmAction("publish");
+              }}
+            >
+              Publish
+            </Button>
+          ) : null}
           {canManage ? (
             <ButtonLink href={`/admin/tours/${tour.id}`} size="sm">
               Edit
@@ -208,6 +256,41 @@ export function TourView({
       </div>
 
       {featureError ? <p className="text-xs text-red-700">{featureError}</p> : null}
+      {publishError ? <p className="text-xs text-red-700">{publishError}</p> : null}
+
+      <ConfirmDialog
+        open={confirmAction === "publish"}
+        onClose={() => setConfirmAction(null)}
+        title="Publish this tour?"
+        description={`“${tour.title}” will go live on the public site.`}
+        confirmLabel="Publish"
+        confirmVariant="primary"
+        onConfirm={async () => {
+          setPublishError(null);
+          const result = await setTourPublished(tour.id, true);
+          if (result.error) {
+            setPublishError(result.error);
+            throw new Error(result.error);
+          }
+          setPublished(true);
+        }}
+      />
+      <ConfirmDialog
+        open={confirmAction === "unpublish"}
+        onClose={() => setConfirmAction(null)}
+        title="Unpublish this tour?"
+        description={`“${tour.title}” will leave the public site and move back to draft.`}
+        confirmLabel="Unpublish"
+        onConfirm={async () => {
+          setPublishError(null);
+          const result = await setTourPublished(tour.id, false);
+          if (result.error) {
+            setPublishError(result.error);
+            throw new Error(result.error);
+          }
+          setPublished(false);
+        }}
+      />
 
       <section className="rounded-xl border border-line bg-white p-3 sm:p-4">
         <div className="grid gap-3 sm:grid-cols-[10rem_minmax(0,1fr)] lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-start">

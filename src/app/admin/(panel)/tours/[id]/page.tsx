@@ -46,7 +46,7 @@ export default async function EditTourPage({
   if (!tour) notFound();
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden">
+    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
       <div className="shrink-0">
         <Link
           href="/admin/tours"
