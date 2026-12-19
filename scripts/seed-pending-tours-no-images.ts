@@ -6,6 +6,7 @@
 import { loadEnvConfig } from "@next/env";
 import { PrismaClient } from "@prisma/client";
 import type { SampleCatalogRef, TourFormat } from "../src/lib/demo/sample-tour-classic-kashmir";
+import { normalizeTourDifficulty } from "../src/lib/tours/difficulty";
 import {
   pendingToursCatalogSeed,
   pendingToursNoImages,
@@ -193,7 +194,7 @@ async function seedOne(tour: TourFormat, catalogMap: Map<string, string>) {
     durationDays: tour.general.durationDays,
     durationUnit: tour.general.durationUnit,
     durationLabel: tour.general.durationLabel,
-    difficulty: tour.general.difficulty,
+    difficulty: normalizeTourDifficulty(tour.general.difficulty),
     minPeople: tour.general.minPeople,
     maxGroupSize: tour.general.maxGroupSize,
     priceFrom: tour.pricing.priceFrom,

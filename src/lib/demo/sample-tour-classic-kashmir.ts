@@ -23,7 +23,7 @@ export type SampleTourFormat = {
     durationNights: number;
     durationUnit: "days";
     durationLabel: string;
-    difficulty: "easy" | "moderate" | "difficult";
+    difficulty: "easy" | "moderate" | "challenging";
     minPeople: number;
     maxGroupSize: number;
     minDayBeforeBooking: number | null;

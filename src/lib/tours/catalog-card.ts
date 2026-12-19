@@ -61,7 +61,14 @@ type TourRow = {
 function levelOf(difficulty: string): CatalogTour["level"] {
   const value = difficulty.toLowerCase();
   if (value.includes("easy")) return "easy";
-  if (value.includes("hard") || value.includes("challeng") || value.includes("demand")) return "hard";
+  if (
+    value.includes("hard") ||
+    value.includes("challeng") ||
+    value.includes("difficult") ||
+    value.includes("demand")
+  ) {
+    return "hard";
+  }
   return "moderate";
 }
 

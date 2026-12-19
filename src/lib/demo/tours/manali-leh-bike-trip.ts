@@ -71,7 +71,7 @@ export const tourManaliLehBikeTrip: TourFormat = {
     durationNights: 7,
     durationUnit: "days",
     durationLabel: "7 nights / 8 days",
-    difficulty: "difficult",
+    difficulty: "challenging",
     minPeople: 2,
     maxGroupSize: 8,
     minDayBeforeBooking: 21,

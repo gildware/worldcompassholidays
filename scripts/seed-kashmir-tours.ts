@@ -14,6 +14,7 @@ import { indiaPhase1Tours } from "../src/lib/demo/india-phase1-tours";
 import { indiaPhase2Tours } from "../src/lib/demo/india-phase2-tours";
 import { indiaPhase3Tours } from "../src/lib/demo/india-phase3-tours";
 import { kashmirTours, type KashmirTour } from "../src/lib/demo/kashmir-tours";
+import { normalizeTourDifficulty } from "../src/lib/tours/difficulty";
 
 loadEnvConfig(process.cwd());
 
@@ -503,7 +504,7 @@ async function main() {
       durationDays: tour.durationDays,
       durationUnit: "days",
       durationLabel: tour.durationLabel,
-      difficulty: tour.difficulty,
+      difficulty: normalizeTourDifficulty(tour.difficulty),
       maxGroupSize: tour.maxGroupSize,
       minPeople: tour.category === "Honeymoon" ? 2 : 1,
       priceFrom: tour.priceFrom,

@@ -1,5 +1,6 @@
 import type { TourFormValues } from "@/components/admin/TourForm";
 import { localFaqs, selectionKeys } from "@/lib/catalog";
+import { normalizeTourDifficulty } from "@/lib/tours/difficulty";
 import {
   parseDurationUnit,
   parseJsonArray,
@@ -147,7 +148,7 @@ export function mapTourToFormValues(tour: TourRecord): TourFormValues {
       return discount ? [discount] : [];
     }),
     destinationIds,
-    difficulty: tour.difficulty,
+    difficulty: normalizeTourDifficulty(tour.difficulty),
     minPeople: tour.minPeople,
     maxGroupSize: tour.maxGroupSize,
     priceFrom: tour.priceFrom,

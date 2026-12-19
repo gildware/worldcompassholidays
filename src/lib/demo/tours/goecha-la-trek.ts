@@ -47,7 +47,7 @@ export const tourGoechaLaTrek: TourFormat = {
     durationNights: 10,
     durationUnit: "days",
     durationLabel: "10 nights / 11 days",
-    difficulty: "difficult",
+    difficulty: "challenging",
     minPeople: 2,
     maxGroupSize: 10,
     minDayBeforeBooking: 21,

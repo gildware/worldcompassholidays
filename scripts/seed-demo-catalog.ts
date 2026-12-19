@@ -13,6 +13,7 @@ import {
   demoTours,
 } from "../src/lib/demo/north-india-catalog";
 import { readCloudinaryManifest, type CloudAsset } from "../src/lib/storage/manifest";
+import { normalizeTourDifficulty } from "../src/lib/tours/difficulty";
 
 const prisma = new PrismaClient();
 const uploads = path.join(process.cwd(), "public", "uploads");
@@ -114,7 +115,7 @@ async function seedTours() {
       durationDays: tour.durationDays,
       durationUnit: "days",
       durationLabel: `${tour.durationDays} days`,
-      difficulty: tour.difficulty,
+      difficulty: normalizeTourDifficulty(tour.difficulty),
       maxGroupSize: tour.maxGroupSize,
       minPeople: 1,
       priceFrom: tour.priceFrom,

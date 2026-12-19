@@ -12,6 +12,7 @@ import { requirePermission } from "@/lib/auth/guards";
 import { deleteEntityMedia, type StoredImage } from "@/lib/storage/cleanup";
 import { readUploadedImage, validateUploadedImage } from "@/lib/storage/form";
 import { uniqueSlug } from "@/lib/slug";
+import { normalizeTourDifficulty } from "@/lib/tours/difficulty";
 import { sanitizeTourHtml } from "@/lib/tours/html";
 import {
   composeItineraryDescription,
@@ -44,7 +45,10 @@ const draftTourSchema = z.object({
   durationDays: z.coerce.number().int().min(1).max(240).default(5),
   durationUnit: durationUnitEnum.default("days"),
   durationLabel: z.string().trim().max(40).default(""),
-  difficulty: difficultyEnum.default("moderate"),
+  difficulty: z.preprocess(
+    (value) => normalizeTourDifficulty(value || "moderate"),
+    difficultyEnum,
+  ),
   minPeople: z.coerce.number().int().min(1).max(40).default(1),
   maxGroupSize: z.coerce.number().int().min(1).max(40).default(12),
   priceFrom: z.coerce.number().int().min(0).default(0),
@@ -154,7 +158,7 @@ function readTourRaw(formData: FormData) {
     durationDays: formData.get("durationDays") || 5,
     durationUnit: parseDurationUnit(String(formData.get("durationUnit") ?? "")),
     durationLabel: formData.get("durationLabel") ?? "",
-    difficulty: formData.get("difficulty") || "moderate",
+    difficulty: normalizeTourDifficulty(formData.get("difficulty") || "moderate"),
     minPeople: formData.get("minPeople") || 1,
     maxGroupSize: formData.get("maxGroupSize") || 12,
     priceFrom: formData.get("priceFrom") || 0,

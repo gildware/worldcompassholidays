@@ -14,6 +14,7 @@ import {
   type SampleCatalogRef,
   type TourFormat,
 } from "../src/lib/demo/sample-tour-classic-kashmir";
+import { normalizeTourDifficulty } from "../src/lib/tours/difficulty";
 import {
   tourKashmirInTulipSeason,
   tulipSeasonCatalogExtras,
@@ -535,7 +536,7 @@ async function seedOne(slug: string) {
     durationDays: tour.general.durationDays,
     durationUnit: tour.general.durationUnit,
     durationLabel: tour.general.durationLabel,
-    difficulty: tour.general.difficulty,
+    difficulty: normalizeTourDifficulty(tour.general.difficulty),
     minPeople: tour.general.minPeople,
     maxGroupSize: tour.general.maxGroupSize,
     priceFrom: tour.pricing.priceFrom,

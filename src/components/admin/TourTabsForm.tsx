@@ -24,6 +24,10 @@ import { FormMessage } from "@/components/forms/FormMessage";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { ImageUploader } from "@/components/ui/ImageUploader";
+import {
+  normalizeTourDifficulty,
+  TOUR_DIFFICULTY_OPTIONS,
+} from "@/lib/tours/difficulty";
 import { tourImageFrames } from "@/lib/tours/image-frames";
 import { MultiSearchableSelect, SearchableSelect } from "@/components/ui/SearchableSelect";
 import {
@@ -285,7 +289,7 @@ function buildDraft(tour: TourFormValues | undefined, catalog: TourCatalog): Dra
       formatTourDuration(tour.durationDays, tour.durationUnit),
     discounts: tour.discounts,
     destinationIds: tour.destinationIds,
-    difficulty: tour.difficulty,
+    difficulty: normalizeTourDifficulty(tour.difficulty),
     minPeople: tour.minPeople,
     maxGroupSize: tour.maxGroupSize,
     priceFrom: tour.priceFrom,
@@ -846,7 +850,7 @@ export function TourTabsForm({
         formatTourDuration(draft.durationDays, draft.durationUnit),
       );
     }
-    formData.set("difficulty", draft.difficulty);
+    formData.set("difficulty", normalizeTourDifficulty(draft.difficulty));
     if (draft.minPeople != null) {
       formData.set("minPeople", String(draft.minPeople));
     }
@@ -1290,6 +1294,19 @@ export function TourTabsForm({
                     />
                   </div>
                 </Field>
+                </div>
+                <div className="sm:col-span-2">
+                  <Field label="Difficulty">
+                    <SearchableSelect
+                      value={normalizeTourDifficulty(draft.difficulty)}
+                      onChange={(value) =>
+                        patch("difficulty", normalizeTourDifficulty(value))
+                      }
+                      options={TOUR_DIFFICULTY_OPTIONS}
+                      className="!h-10"
+                      ariaLabel="Difficulty"
+                    />
+                  </Field>
                 </div>
                 <Field
                   label="Tour min people"

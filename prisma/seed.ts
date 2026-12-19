@@ -2,6 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { PrismaClient } from "@prisma/client";
 import { hashPassword } from "../src/lib/auth/hash";
+import { normalizeTourDifficulty } from "../src/lib/tours/difficulty";
 import {
   customerPermissions,
   type StaffPermission,
@@ -220,7 +221,7 @@ async function seedTours() {
       durationDays: tour.durationDays,
       durationUnit: "days",
       durationLabel: tour.durationLabel,
-      difficulty: tour.difficulty,
+      difficulty: normalizeTourDifficulty(tour.difficulty),
       maxGroupSize: tour.maxGroupSize,
       priceFrom: tour.priceFrom,
       imageUrl: "/uploads/destinations/seed-kashmir.svg",

@@ -13,6 +13,7 @@ import {
   sampleTourCatalogSeed,
   sampleTourClassicKashmir,
 } from "../src/lib/demo/sample-tour-classic-kashmir";
+import { normalizeTourDifficulty } from "../src/lib/tours/difficulty";
 
 loadEnvConfig(process.cwd());
 
@@ -105,7 +106,7 @@ async function main() {
     durationDays: tour.general.durationDays,
     durationUnit: tour.general.durationUnit,
     durationLabel: tour.general.durationLabel,
-    difficulty: tour.general.difficulty,
+    difficulty: normalizeTourDifficulty(tour.general.difficulty),
     minPeople: tour.general.minPeople,
     maxGroupSize: tour.general.maxGroupSize,
     priceFrom: tour.pricing.priceFrom,
