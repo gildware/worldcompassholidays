@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 export type WinterPackageChoice = {
@@ -15,83 +16,73 @@ export type WinterPackageChoice = {
   popular: boolean;
   audience: string;
   features: string[];
+  priceBasis: {
+    travellers: string;
+    room: string;
+    skiing: string;
+    /** Extras beyond GST, flights, and Gondola tickets, which apply to every package. */
+    extras: string;
+  };
   days: { title: string; body: string; stay: string; meals?: string }[];
   included: string[];
   excluded: string[];
 };
 
 const newYearOfferEnd = new Date("2026-12-31T23:59:59+05:30").getTime();
+const offerEndLabel = "31 Dec 2026, 11:59 pm IST";
 
 function inr(amount: number) {
   return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount);
 }
 
-export function winterOffer(price: number) {
+function winterOffer(price: number) {
   const was = Math.ceil(price / 0.8 / 100) * 100 - 1;
   const percent = Math.round(((was - price) / was) * 100);
   return { was, percent, wasLabel: inr(was) };
 }
 
-function offerDeadline(now: number) {
-  if (now < newYearOfferEnd) return newYearOfferEnd;
-  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date(now));
-  return new Date(`${day}T23:59:59+05:30`).getTime();
+/** True until the New Year offer ends; flips off in the open tab when the deadline passes. */
+function useOfferActive() {
+  const [active, setActive] = useState(() => Date.now() < newYearOfferEnd);
+  useEffect(() => {
+    const left = newYearOfferEnd - Date.now();
+    // setTimeout overflows past ~24.8 days; a tab left open that long re-checks on reload.
+    if (left <= 0 || left > 2_147_000_000) return;
+    const id = window.setTimeout(() => setActive(false), left);
+    return () => window.clearTimeout(id);
+  }, []);
+  return active;
 }
 
-function splitLeft(ms: number) {
-  const total = Math.max(0, Math.floor(ms / 1000));
-  return {
-    days: Math.floor(total / 86400),
-    hours: Math.floor((total % 86400) / 3600),
-    minutes: Math.floor((total % 3600) / 60),
-    seconds: total % 60,
-  };
+function timeLeft(ms: number) {
+  const minutes = Math.floor(ms / 60000);
+  const days = Math.floor(minutes / 1440);
+  const hours = Math.floor((minutes % 1440) / 60);
+  const mins = minutes % 60;
+  return days > 0 ? `${days}d ${hours}h ${mins}m left` : `${hours}h ${mins}m left`;
 }
 
-export function OfferTimer({ tone = "hero" }: { tone?: "hero" | "page" }) {
-  const [left, setLeft] = useState<ReturnType<typeof splitLeft> | null>(null);
+function OfferTimer() {
+  const active = useOfferActive();
+  const [left, setLeft] = useState<string | null>(null);
 
   useEffect(() => {
     const tick = () => {
-      const now = Date.now();
-      setLeft(splitLeft(offerDeadline(now) - now));
+      const ms = newYearOfferEnd - Date.now();
+      setLeft(ms > 0 ? timeLeft(ms) : null);
     };
     tick();
-    const id = window.setInterval(tick, 1000);
+    const id = window.setInterval(tick, 30_000);
     return () => window.clearInterval(id);
   }, []);
 
-  const units = [
-    ["days", left?.days],
-    ["hours", left?.hours],
-    ["mins", left?.minutes],
-    ["secs", left?.seconds],
-  ] as const;
-
-  if (tone === "hero") {
-    const clock = left
-      ? `${left.days}d ${String(left.hours).padStart(2, "0")}h ${String(left.minutes).padStart(2, "0")}m ${String(left.seconds).padStart(2, "0")}s`
-      : "–";
-    return (
-      <p className="gw-timer gw-timer--hero">
-        <span>New Year offer · 20% off · ends in</span>
-        <strong>{clock}</strong>
-      </p>
-    );
-  }
+  if (!active) return null;
 
   return (
-    <div className={`gw-timer gw-timer--${tone}`}>
-      <p className="gw-timer__label">New Year offer · 20% off · ends in</p>
-      <div className="gw-timer__digits" aria-live="polite">
-        {units.map(([label, value]) => (
-          <span key={label}>
-            <strong>{value == null ? "–" : String(value).padStart(2, "0")}</strong>
-            <small>{label}</small>
-          </span>
-        ))}
-      </div>
-    </div>
+    <p className="gw-timer">
+      <span>New Year offer ends {offerEndLabel}</span>
+      <strong aria-hidden={left ? undefined : true}>{left ?? "\u00a0"}</strong>
+    </p>
   );
 }
 
@@ -106,14 +97,18 @@ function OfferPrice({
   note: string;
   variant: "hero" | "card";
 }) {
+  const active = useOfferActive();
   const offer = winterOffer(price);
+  const was = active ? (
+    <span className="gw-was">
+      <s>{offer.wasLabel}</s>
+      <em>{offer.percent}% off</em>
+    </span>
+  ) : null;
   if (variant === "hero") {
     return (
       <p className="gw-price">
-        <span className="gw-was">
-          <s>{offer.wasLabel}</s>
-          <em>{offer.percent}% off</em>
-        </span>
+        {was}
         <strong>
           {priceLabel} <small>per person</small>
         </strong>
@@ -123,10 +118,7 @@ function OfferPrice({
   }
   return (
     <p className="gw-packages__price">
-      <span className="gw-was">
-        <s>{offer.wasLabel}</s>
-        <em>{offer.percent}% off</em>
-      </span>
+      {was}
       <strong>
         {priceLabel} <small>per person</small>
       </strong>
@@ -163,35 +155,49 @@ export function PackageChoiceProvider({
   );
 }
 
+function shownPackage(choice: NonNullable<ReturnType<typeof usePackageChoice>>) {
+  return choice.selected ?? choice.packages.find((item) => item.slug === "winter-white-gulmarg") ?? choice.packages[0];
+}
+
+function goToForm() {
+  const ask = document.getElementById("ask");
+  if (!ask) return;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  ask.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  // On touch screens, focusing would pop the keyboard over the scroll.
+  if (window.matchMedia("(pointer: fine)").matches) {
+    ask.querySelector<HTMLInputElement>('input[name="name"]')?.focus({ preventScroll: true });
+  }
+}
+
 export function SelectedOffer() {
   const choice = usePackageChoice();
   if (!choice) return null;
-  const { selected } = choice;
-  if (!selected) {
-    return (
-      <>
-        <h1>Kashmir New Year in Gulmarg.</h1>
-        <p className="gw-lead">Winter snow, a honeymoon, a family meadow trip, or a beginner ski. Heated hotels and a private cab. The price below is the New Year offer for January and February. Flights and the Gondola are extra.</p>
-        <OfferPrice price={15999} priceLabel="₹15,999" note="₹31,998 for two · 4 nights · before GST" variant="hero" />
-        <OfferTimer />
-      </>
-    );
-  }
-  const forTwo = new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 0,
-  }).format(selected.priceFrom * 2);
+  const item = shownPackage(choice);
 
   return (
-    <>
-      <h1>{selected.title}</h1>
-      <p className="gw-lead">
-        {selected.durationLabel}. {selected.destinations}. Heated stays and a private cab. Flights are extra.
-      </p>
-      <OfferPrice price={selected.priceFrom} priceLabel={selected.priceLabel} note={`${forTwo} for two · before GST`} variant="hero" />
+    <div className="gw-offer">
+      <p className="gw-offer__name">{item.title}</p>
+      <OfferPrice price={item.priceFrom} priceLabel={item.priceLabel} note={`${inr(item.priceFrom * 2)} for two · before GST`} variant="hero" />
+      <ul className="gw-facts">
+        <li>{item.durationLabel}</li>
+        <li>{item.priceBasis.room}</li>
+        <li>{item.priceBasis.travellers}</li>
+        <li>GST extra</li>
+        <li>Flights and Gondola tickets extra</li>
+      </ul>
       <OfferTimer />
-    </>
+    </div>
+  );
+}
+
+function PackageLead() {
+  const active = useOfferActive();
+  return (
+    <p className="gw-section-lead">
+      Prices are per person, before GST. Every card lists who it is for, the room basis, the hotels, and what costs extra.
+      {active ? " The crossed-out figure is the usual rate. The New Year offer ends 31 Dec 2026." : ""}
+    </p>
   );
 }
 
@@ -200,41 +206,83 @@ export function PackageGrid() {
   if (!choice) return null;
 
   return (
-    <section className="gw-section" id="packages">
-      <h2>The packages</h2>
-      <p className="gw-section-lead">Every price on this page is the New Year offer. The crossed-out figure is the usual rate.</p>
-      <OfferTimer tone="page" />
+    <section className="gw-section" id="packages" data-placement="packages">
+      <h2>Kashmir winter packages</h2>
+      <PackageLead />
       <div className="gw-packages">
         {choice.packages.map((item) => {
           const on = item.slug === choice.slug;
-          const tone = item.audience.toLowerCase();
-          const bento = item.popular ? "best" : item.audience === "Solo" ? "wide" : item.audience === "Honeymoon" ? "a" : "b";
           return (
-            <article className={`${item.popular ? "is-best" : ""} ${on ? "is-on" : ""}`} data-bento={bento} data-tone={tone} key={item.slug}>
-              <img src={item.image} alt={item.imageAlt} />
+            <article className={on ? "is-on" : undefined} data-tone={item.audience.toLowerCase()} key={item.slug}>
+              <Image
+                src={item.image}
+                alt={item.imageAlt}
+                width={1280}
+                height={720}
+                sizes="(min-width: 900px) 520px, calc(100vw - 32px)"
+              />
               <div>
-                <p className="gw-packages__badge">{item.popular ? "Best · " : ""}{item.audience}</p>
+                <p className="gw-packages__badge">
+                  {item.popular ? "Best · " : ""}
+                  {item.audience}
+                </p>
                 <h3>{item.title}</h3>
-                <p>
+                <p className="gw-packages__meta">
                   {item.durationLabel}
                   <span>{item.destinations}</span>
                 </p>
                 <OfferPrice price={item.priceFrom} priceLabel={item.priceLabel} note="" variant="card" />
+                <dl className="gw-basis">
+                  <div>
+                    <dt>Travellers</dt>
+                    <dd>{item.priceBasis.travellers}</dd>
+                  </div>
+                  <div>
+                    <dt>Room</dt>
+                    <dd>{item.priceBasis.room}</dd>
+                  </div>
+                  <div>
+                    <dt>Hotels</dt>
+                    <dd>{item.hotel}</dd>
+                  </div>
+                  <div>
+                    <dt>Skiing</dt>
+                    <dd>{item.priceBasis.skiing}</dd>
+                  </div>
+                  <div>
+                    <dt>Extra</dt>
+                    <dd>
+                      GST, flights, Gondola tickets
+                      {item.priceBasis.extras ? `, ${item.priceBasis.extras}` : ""}
+                    </dd>
+                  </div>
+                </dl>
                 <ul className="gw-packages__features">
                   {item.features.map((feature) => (
                     <li key={feature}>{feature}</li>
                   ))}
                 </ul>
-                <ol>
-                  {item.days.map((day, index) => (
-                    <li key={`${item.slug}-${day.title}`}>
-                      <span>Day {index + 1}</span>
-                      {day.title}
-                    </li>
-                  ))}
-                </ol>
-                <button type="button" onClick={() => choice.choose(item.slug)}>
-                  {on ? "Chosen" : "Choose this"}
+                <details className="gw-packages__days">
+                  <summary>Day by day · {item.days.length} days</summary>
+                  <ol>
+                    {item.days.map((day, index) => (
+                      <li key={`${item.slug}-${day.title}`}>
+                        <span>Day {index + 1}</span>
+                        {day.title}
+                      </li>
+                    ))}
+                  </ol>
+                </details>
+                <button
+                  type="button"
+                  data-track="package_enquiry"
+                  data-package={item.slug}
+                  onClick={() => {
+                    choice.choose(item.slug);
+                    goToForm();
+                  }}
+                >
+                  {on ? "Selected · get my quote" : "Get a quote for this package"}
                 </button>
               </div>
             </article>
@@ -243,10 +291,6 @@ export function PackageGrid() {
       </div>
     </section>
   );
-}
-
-function shownPackage(choice: NonNullable<ReturnType<typeof usePackageChoice>>) {
-  return choice.selected ?? choice.packages.find((item) => item.slug === "winter-white-gulmarg") ?? choice.packages[0];
 }
 
 export function SelectedItinerary() {
@@ -276,7 +320,7 @@ export function SelectedItinerary() {
         {selected.days.map((day) => (
           <li key={`${selected.slug}-${day.title}`}>
             <div>
-              <strong>{day.title}</strong>
+              <h3>{day.title}</h3>
               <p>{day.body}</p>
               <p className="gw-day-meta">
                 <span>Stay · {day.stay}</span>
@@ -298,13 +342,14 @@ export function SelectedCover() {
   return (
     <section className="gw-section" id="included">
       <h2>What the price covers</h2>
+      <p className="gw-section-lead">{selected.title}</p>
       <div className="gw-split">
         <article>
           <h3>Included</h3>
           <ul className="gw-yes">
             {selected.included.map((item) => (
               <li key={item}>
-                <span className="gw-mark">✓</span>
+                <span className="gw-mark" aria-hidden="true">✓</span>
                 <span>{item}</span>
               </li>
             ))}
@@ -315,7 +360,7 @@ export function SelectedCover() {
           <ul className="gw-no">
             {selected.excluded.map((item) => (
               <li key={item}>
-                <span className="gw-mark">–</span>
+                <span className="gw-mark" aria-hidden="true">–</span>
                 <span>{item}</span>
               </li>
             ))}

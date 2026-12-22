@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond } from "next/font/google";
+import { LandingTracker, LeadConversion } from "@/components/gulmarg-winter/tracking";
 import { BrandMark } from "@/components/worldcompassholiday/BrandLogo";
 import { theme } from "@/config/theme";
 import { getSiteSettings } from "@/lib/brand";
@@ -29,12 +30,19 @@ function enquiryReference(value: string | string[] | undefined) {
   return ref && /^BK-[A-Z0-9]+$/.test(ref) ? ref : null;
 }
 
+function packageSlug(value: string | string[] | undefined) {
+  const slug = Array.isArray(value) ? value[0] : value;
+  return slug && /^[a-z0-9-]{1,60}$/.test(slug) ? slug : null;
+}
+
 export default async function KashmirEnquiryThankYouPage({
   searchParams,
 }: {
-  searchParams: Promise<{ ref?: string | string[] }>;
+  searchParams: Promise<{ ref?: string | string[]; pkg?: string | string[] }>;
 }) {
-  const reference = enquiryReference((await searchParams).ref);
+  const params = await searchParams;
+  const reference = enquiryReference(params.ref);
+  const pkg = packageSlug(params.pkg);
   const settings = await getSiteSettings();
   const whatsApp = whatsAppHref(settings.whatsapp || theme.contact.whatsapp);
   const whatsAppText = reference
@@ -49,12 +57,14 @@ export default async function KashmirEnquiryThankYouPage({
       data-skip-i18n=""
       data-enquiry-conversion={reference ? "true" : "false"}
     >
-      <header className="gw-bar">
+      <LandingTracker />
+      {reference ? <LeadConversion reference={reference} packageSlug={pkg} /> : null}
+      <header className="gw-bar" data-placement="thank_you_header">
         <a className="gw-brand" href="/kashmir-new-year-gulmarg">
           <BrandMark />
           <span>
             <span className="gw-brand__name">World Compass</span>
-            <span className="gw-brand__place">Holidays · Ganderbal</span>
+            <span className="gw-brand__place">Holidays · by Negotrip</span>
           </span>
         </a>
         <div className="gw-bar__actions">
@@ -71,7 +81,7 @@ export default async function KashmirEnquiryThankYouPage({
       </header>
 
       <main>
-        <section className="gw-thanks">
+        <section className="gw-thanks" data-placement="thank_you">
           <p className="gw-kicker">Kashmir New Year in Gulmarg</p>
           <h1>The desk has your dates.</h1>
           <p>We reply the same day, before 9pm, with the itinerary and price. Nothing is charged on this page.</p>
@@ -92,7 +102,9 @@ export default async function KashmirEnquiryThankYouPage({
               </a>
             ) : null}
           </div>
-          <p className="gw-address">World Compass Holidays, Beehama, Ganderbal, Jammu and Kashmir 191201.</p>
+          <p className="gw-address">
+            World Compass Holidays by Negotrip Private Limited, Beehama, Ganderbal, Jammu and Kashmir 191201.
+          </p>
         </section>
       </main>
     </div>

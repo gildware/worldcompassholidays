@@ -8,6 +8,7 @@ import { bookingReference } from "@/lib/bookings";
 import { prisma } from "@/lib/db";
 import { firstIssue, type FormState } from "@/lib/forms";
 import { websiteEnquiryKind } from "@/lib/enquiries";
+import { indianMobile } from "@/lib/indian-mobile";
 
 const PACKAGE = "Gulmarg snow package";
 
@@ -25,19 +26,11 @@ function todayInIndia() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
 }
 
-function indianMobile(value: string) {
-  const digits = value.replace(/\D/g, "");
-  if (digits.length === 10) return `+91${digits}`;
-  if (digits.length === 11 && digits.startsWith("0")) return `+91${digits.slice(1)}`;
-  if (digits.length === 12 && digits.startsWith("91")) return `+${digits}`;
-  return null;
-}
-
 const schema = z.object({
-  name: z.string().trim().min(2, "Enter your name.").max(80, "Use a shorter name."),
-  phone: z.string().trim().min(1, "Enter a phone number."),
-  arrival: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose an arrival date."),
-  travellers: z.coerce.number().int().min(2, "This price is for at least 2 people.").max(12, "For more than 12 people, call the desk."),
+  name: z.string().trim().min(2, "Enter your full name.").max(80, "Use a shorter name."),
+  phone: z.string().trim().min(1, "Enter your WhatsApp number."),
+  arrival: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose your arrival date."),
+  travellers: z.coerce.number().int().min(1, "Choose the number of travellers.").max(12, "For more than 12 people, call the desk."),
 });
 
 export async function submitGulmargLead(
@@ -59,8 +52,8 @@ export async function submitGulmargLead(
   const phone = indianMobile(parsed.data.phone);
   if (!phone) {
     return {
-      error: "Enter a 10-digit Indian mobile number.",
-      fields: { phone: "Enter a 10-digit Indian mobile number." },
+      error: "Enter a valid 10-digit Indian mobile number.",
+      fields: { phone: "Enter a valid 10-digit Indian mobile number." },
       values,
     };
   }
@@ -90,38 +83,50 @@ export async function submitGulmargLead(
     "Gondola is extra: about ₹800 for Phase 1 and ₹1,000 for Phase 2. The quote uses the live cable-car price.",
   ].join("\n");
 
-  const booking = await prisma.booking.create({
-    data: {
-      reference: bookingReference(),
-      module: "tour",
-      status: "enquiry",
-      title: `${packageTitle || PACKAGE} enquiry`,
-      startDate: arrival,
-      endDate: departure,
-      guests: parsed.data.travellers,
-      notes: message,
-      details: detailsWithEnquiryReceived({
-        kind: websiteEnquiryKind,
-        interest: "tour",
-        interestLabel: packageTitle || PACKAGE,
-        interestLabelSource: PACKAGE,
-        message,
-        messageEn: message,
-        contactNameEn: parsed.data.name,
-        locale: "en",
-        channel: "form",
-        landingPage,
-      }),
-      contactName: parsed.data.name,
-      contactEmail: "",
-      contactPhone: phone,
-    },
-  });
+  let reference: string;
+  try {
+    const booking = await prisma.booking.create({
+      data: {
+        reference: bookingReference(),
+        module: "tour",
+        status: "enquiry",
+        title: `${packageTitle || PACKAGE} enquiry`,
+        startDate: arrival,
+        endDate: departure,
+        guests: parsed.data.travellers,
+        notes: message,
+        details: detailsWithEnquiryReceived({
+          kind: websiteEnquiryKind,
+          interest: "tour",
+          interestLabel: packageTitle || PACKAGE,
+          interestLabelSource: PACKAGE,
+          message,
+          messageEn: message,
+          contactNameEn: parsed.data.name,
+          locale: "en",
+          channel: "form",
+          landingPage,
+        }),
+        contactName: parsed.data.name,
+        contactEmail: "",
+        contactPhone: phone,
+      },
+    });
+    reference = booking.reference;
+  } catch (error) {
+    console.error("Gulmarg lead was not saved", error);
+    return {
+      error: "Your enquiry could not be sent. Please try again, or message us on WhatsApp.",
+      values,
+    };
+  }
 
   revalidatePath("/admin/bookings");
   revalidatePath("/admin/enquiries");
 
-  redirect(`/kashmir-new-year-gulmarg/thank-you?ref=${encodeURIComponent(booking.reference)}`);
+  const thankYou = new URLSearchParams({ ref: reference });
+  if (/^[a-z0-9-]{1,60}$/.test(packageSlug)) thankYou.set("pkg", packageSlug);
+  redirect(`/kashmir-new-year-gulmarg/thank-you?${thankYou}`);
 }
 
 function fieldErrors(error: z.ZodError) {
