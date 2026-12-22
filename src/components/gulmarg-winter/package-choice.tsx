@@ -28,7 +28,7 @@ export type WinterPackageChoice = {
   excluded: string[];
 };
 
-const newYearOfferEnd = new Date("2026-12-31T23:59:59+05:30").getTime();
+export const NEW_YEAR_OFFER_END_MS = new Date("2026-12-31T23:59:59+05:30").getTime();
 const offerEndLabel = "31 Dec 2026, 11:59 pm IST";
 
 function inr(amount: number) {
@@ -43,9 +43,9 @@ function winterOffer(price: number) {
 
 /** True until the New Year offer ends; flips off in the open tab when the deadline passes. */
 function useOfferActive() {
-  const [active, setActive] = useState(() => Date.now() < newYearOfferEnd);
+  const [active, setActive] = useState(() => Date.now() < NEW_YEAR_OFFER_END_MS);
   useEffect(() => {
-    const left = newYearOfferEnd - Date.now();
+    const left = NEW_YEAR_OFFER_END_MS - Date.now();
     // setTimeout overflows past ~24.8 days; a tab left open that long re-checks on reload.
     if (left <= 0 || left > 2_147_000_000) return;
     const id = window.setTimeout(() => setActive(false), left);
@@ -68,7 +68,7 @@ function OfferTimer() {
 
   useEffect(() => {
     const tick = () => {
-      const ms = newYearOfferEnd - Date.now();
+      const ms = NEW_YEAR_OFFER_END_MS - Date.now();
       setLeft(ms > 0 ? timeLeft(ms) : null);
     };
     tick();
@@ -172,6 +172,7 @@ function goToForm() {
 
 export function SelectedOffer() {
   const choice = usePackageChoice();
+  const active = useOfferActive();
   if (!choice) return null;
   const item = shownPackage(choice);
 
@@ -187,6 +188,11 @@ export function SelectedOffer() {
         <li>Flights and Gondola tickets extra</li>
       </ul>
       <OfferTimer />
+      {active ? (
+        <p className="gw-peak-note">
+          <strong>30 Dec – 2 Jan peak dates:</strong> limited rooms, custom quote on request. Shown rates apply to Jan &amp; Feb 2027 arrivals.
+        </p>
+      ) : null}
     </div>
   );
 }

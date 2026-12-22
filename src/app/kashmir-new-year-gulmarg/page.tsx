@@ -39,8 +39,11 @@ const photoAlt = "Snow-covered Gulmarg meadow and pine forest under the Gondola 
 const gulmargHotel = "/uploads/hotels/mama-palace-gulmarg-cover.jpg";
 const srinagarHotel = "/uploads/hotels/milan-srinagar-cover.jpg";
 
-const whatsAppText =
-  "Hello, I want a Kashmir New Year package in Gulmarg for January or February. Arrival date: . Travellers: . Please send the itinerary and price.";
+const newYearWhatsAppText =
+  "Hello, I want a Kashmir New Year / winter package in Gulmarg. Arrival date: . Travellers: . Please send the itinerary and price.";
+
+const winterWhatsAppText =
+  "Hello, I want a Kashmir winter package in Gulmarg for January or February. Arrival date: . Travellers: . Please send the itinerary and price.";
 
 const rentalWhatsAppText =
   "Hi, I am planning a Kashmir trip and would like to know about car and bike rental options. Please share available vehicles, rental prices and booking details.";
@@ -195,91 +198,93 @@ const skiDays: WinterPackageChoice["days"] = [
   },
 ];
 
-const packages: WinterPackageChoice[] = [
-  fromCatalog("winter-white-gulmarg", {
-    title: "Kashmir New Year · Gulmarg Winter",
-    audience: "Winter",
-    popular: true,
-    image: "/uploads/tours/package-new-year.jpg",
-    imageAlt: "Travellers with sparklers in the Gulmarg snow",
-    hotel: "Heated Hotel Milan or similar in Srinagar; Apple Tree Resorts or Mama Palace or similar in Gulmarg",
-    features: ["Gondola, two mornings", "Ski lesson, extra", "Heated Gulmarg hotel"],
-    priceBasis: {
-      travellers: "Minimum 2 travellers",
-      room: "Twin sharing",
-      skiing: "Beginner lesson arranged on request; fee and gear paid to the ski school",
-      extras: "Tangmarg 4x4 when the road needs it",
+function buildPackages(isNewYearSeason: boolean): WinterPackageChoice[] {
+  return [
+    fromCatalog("winter-white-gulmarg", {
+      title: isNewYearSeason ? "Kashmir New Year · Gulmarg Winter" : "Kashmir · Gulmarg Winter Escape",
+      audience: "Winter",
+      popular: true,
+      image: "/uploads/tours/package-new-year.jpg",
+      imageAlt: "Travellers with sparklers in the Gulmarg snow",
+      hotel: "Heated Hotel Milan or similar in Srinagar; Apple Tree Resorts or Mama Palace or similar in Gulmarg",
+      features: ["Gondola, two mornings", "Ski lesson, extra", "Heated Gulmarg hotel"],
+      priceBasis: {
+        travellers: "Minimum 2 travellers",
+        room: "Twin sharing",
+        skiing: "Beginner lesson arranged on request; fee and gear paid to the ski school",
+        extras: "Tangmarg 4x4 when the road needs it",
+      },
+      days: winterWhiteDays,
+      included,
+      excluded,
+    }),
+    fromCatalog("winter-honeymoon-circuit", {
+      title: "Gulmarg Winter Honeymoon",
+      audience: "Honeymoon",
+      popular: false,
+      image: "/uploads/tours/package-honeymoon.jpg",
+      imageAlt: "A couple in the Gulmarg snow",
+      hotel: "Heated rooms and a decorated houseboat, named on your quote",
+      features: ["Candlelight dinner", "Gondola snow day", "Decorated houseboat"],
+      priceBasis: {
+        travellers: "2 travellers (a couple)",
+        room: "Twin sharing",
+        skiing: "Not included",
+        extras: "Pahalgam union cabs, Sonamarg pony or sledge",
+      },
+    }),
+    fromCatalog("family-snow-gulmarg-special", {
+      title: "Family Gulmarg Winter",
+      audience: "Family",
+      popular: false,
+      image: "/uploads/tours/package-family.jpg",
+      imageAlt: "A family playing in the Gulmarg snow",
+      features: ["Meadow sleds", "Gondola, optional", "Shikara in Srinagar"],
+      priceBasis: {
+        travellers: "Minimum 2 travellers; extra bed for children on request",
+        room: "Twin sharing",
+        skiing: "Not included; snow play only. A beginner lesson can be quoted as an add-on",
+        extras: "sled or pony hire on the meadow",
+      },
+    }),
+    {
+      slug: "gulmarg-beginner-ski-package",
+      title: "Gulmarg Ski for Solo or Two",
+      audience: "Solo",
+      popular: false,
+      durationLabel: "3 nights / 4 days",
+      destinations: "Gulmarg · Srinagar",
+      priceFrom: 12999,
+      priceLabel: inr(12999),
+      image: "/uploads/tours/package-ski-two.jpg",
+      imageAlt: "Two skiers on the Gulmarg slope",
+      hotel: "Apple Tree Resorts or similar, on the meadow",
+      features: ["Beginner ski lesson", "Ski kit for the lesson", "Gondola, extra"],
+      priceBasis: {
+        travellers: "1 or 2 travellers",
+        room: "Price is for two sharing; a single room is priced on the quote",
+        skiing: "One beginner group lesson and kit for that day included",
+        extras: "extra lesson hours and a private coach",
+      },
+      days: skiDays,
+      included: [
+        "3 nights in Gulmarg, twin sharing",
+        "Heated room by the meadow",
+        "Breakfast and dinner",
+        "Private cab, airport pickup and drop",
+        "One beginner group ski or snowboard lesson",
+        "Standard kit hire for the lesson day",
+      ],
+      excluded: [
+        "Flights",
+        "A room for one person. The price shown is for two sharing. A single room is on the quote.",
+        "Gondola tickets, about ₹800 for Phase 1 and ₹1,000 for Phase 2",
+        "Extra lesson hours and a private coach",
+        "Lunch, tips, and travel insurance",
+      ],
     },
-    days: winterWhiteDays,
-    included,
-    excluded,
-  }),
-  fromCatalog("winter-honeymoon-circuit", {
-    title: "Gulmarg Winter Honeymoon",
-    audience: "Honeymoon",
-    popular: false,
-    image: "/uploads/tours/package-honeymoon.jpg",
-    imageAlt: "A couple in the Gulmarg snow",
-    hotel: "Heated rooms and a decorated houseboat, named on your quote",
-    features: ["Candlelight dinner", "Gondola snow day", "Decorated houseboat"],
-    priceBasis: {
-      travellers: "2 travellers (a couple)",
-      room: "Twin sharing",
-      skiing: "Not included",
-      extras: "Pahalgam union cabs, Sonamarg pony or sledge",
-    },
-  }),
-  fromCatalog("family-snow-gulmarg-special", {
-    title: "Family Gulmarg Winter",
-    audience: "Family",
-    popular: false,
-    image: "/uploads/tours/package-family.jpg",
-    imageAlt: "A family playing in the Gulmarg snow",
-    features: ["Meadow sleds", "Gondola, optional", "Shikara in Srinagar"],
-    priceBasis: {
-      travellers: "Minimum 2 travellers; extra bed for children on request",
-      room: "Twin sharing",
-      skiing: "Not included; snow play only. A beginner lesson can be quoted as an add-on",
-      extras: "sled or pony hire on the meadow",
-    },
-  }),
-  {
-    slug: "gulmarg-beginner-ski-package",
-    title: "Gulmarg Ski for Solo or Two",
-    audience: "Solo",
-    popular: false,
-    durationLabel: "3 nights / 4 days",
-    destinations: "Gulmarg · Srinagar",
-    priceFrom: 12999,
-    priceLabel: inr(12999),
-    image: "/uploads/tours/package-ski-two.jpg",
-    imageAlt: "Two skiers on the Gulmarg slope",
-    hotel: "Apple Tree Resorts or similar, on the meadow",
-    features: ["Beginner ski lesson", "Ski kit for the lesson", "Gondola, extra"],
-    priceBasis: {
-      travellers: "1 or 2 travellers",
-      room: "Price is for two sharing; a single room is priced on the quote",
-      skiing: "One beginner group lesson and kit for that day included",
-      extras: "extra lesson hours and a private coach",
-    },
-    days: skiDays,
-    included: [
-      "3 nights in Gulmarg, twin sharing",
-      "Heated room by the meadow",
-      "Breakfast and dinner",
-      "Private cab, airport pickup and drop",
-      "One beginner group ski or snowboard lesson",
-      "Standard kit hire for the lesson day",
-    ],
-    excluded: [
-      "Flights",
-      "A room for one person. The price shown is for two sharing. A single room is on the quote.",
-      "Gondola tickets, about ₹800 for Phase 1 and ₹1,000 for Phase 2",
-      "Extra lesson hours and a private coach",
-      "Lunch, tips, and travel insurance",
-    ],
-  },
-];
+  ];
+}
 
 const reasons = [
   { title: "A desk in Ganderbal", text: "World Compass Holidays answers from Beehama, Ganderbal, the same day before 9pm." },
@@ -293,18 +298,23 @@ const reviewTopics: [RegExp, number][] = [
   [/driver|cab|taxi|pickup|transfer/i, 2],
   [/hotel|stay|room|resort/i, 2],
   [/trip|tour|holiday|vacation|itinerary|package/i, 1],
-  [/support|staff|team|helpful|responsive/i, 1],
-  [/sleeper|\bbus\b|flight|train|visa/i, -5],
+  [/support|staff|team|helpful|responsive|professional/i, 2],
 ];
 
-/** Kashmir trips, hotels, drivers, and support first; reviews about other services stay, lower down. */
-function byRelevance(reviews: GoogleReview[]) {
+const offTopicReview = /\btravel online\b|\bsleeper\b|\bbus\b|\btrain\b|\bvisa\b/i;
+
+/** Kashmir trips, hotels, drivers, and support first; exclude off-topic ticket reviews or third-party agency mentions. */
+function selectReviews(reviews: GoogleReview[]) {
   const score = (review: GoogleReview) =>
     reviewTopics.reduce((total, [pattern, weight]) => total + (pattern.test(review.text) ? weight : 0), 0);
-  return reviews
+  const ranked = reviews
     .map((review, index) => ({ review, index, score: score(review) }))
     .sort((a, b) => b.score - a.score || a.index - b.index)
     .map((item) => item.review);
+  const filtered = ranked.filter((review) => !offTopicReview.test(review.text));
+  return filtered.length > 0
+    ? { quotes: filtered, filteredOnly: true }
+    : { quotes: ranked, filteredOnly: false };
 }
 
 function displayNumber(raw: string) {
@@ -365,6 +375,10 @@ function Stars({ count = 5 }: { count?: number }) {
 }
 
 export default async function GulmargWinterPage() {
+  const today = todayInIndia();
+  const isNewYearSeason = today <= "2026-12-31";
+  const packages = buildPackages(isNewYearSeason);
+  const whatsAppText = isNewYearSeason ? newYearWhatsAppText : winterWhatsAppText;
   const settings = await getSiteSettings();
   const home = await getHomePageContent();
   const reviews = home.reviews.placeId.trim() ? await getGoogleReviewsForPlace(home.reviews.placeId) : null;
@@ -373,7 +387,7 @@ export default async function GulmargWinterPage() {
   const whatsAppLink = whatsApp ? `${whatsApp}?text=${encodeURIComponent(whatsAppText)}` : null;
   const rentalWhatsAppLink = whatsApp ? `${whatsApp}?text=${encodeURIComponent(rentalWhatsAppText)}` : null;
   const rating = reviews && reviews.rating > 0 && reviews.total > 0 ? reviews : null;
-  const quotes = byRelevance(reviews?.reviews ?? []);
+  const { quotes, filteredOnly } = selectReviews(reviews?.reviews ?? []);
 
   return (
     <PackageChoiceProvider packages={packages} initialSlug="unsure">
@@ -407,8 +421,16 @@ export default async function GulmargWinterPage() {
           <div className="gw-hero__shade" />
           <div className="gw-hero__grid">
             <div className="gw-hero__copy">
-              <p className="gw-kicker">Kashmir New Year 2027 · Travel in January and February</p>
-              <h1>Kashmir New Year Snow Holiday Packages</h1>
+              <p className="gw-kicker">
+                {isNewYearSeason
+                  ? "Kashmir New Year 2027 · Jan & Feb Snow Packages"
+                  : "Kashmir Winter 2027 · January & February Snow Packages"}
+              </p>
+              <h1>
+                {isNewYearSeason
+                  ? "Kashmir New Year Snow Holiday Packages"
+                  : "Kashmir & Gulmarg Snow Holiday Packages"}
+              </h1>
               <p className="gw-lead">
                 Experience Gulmarg snow, Gondola rides, comfortable heated hotels and private cab transfers. Our
                 4-night Gulmarg package starts at ₹15,999 per person.
@@ -435,7 +457,7 @@ export default async function GulmargWinterPage() {
                 </a>
               ) : null}
               <p>Nothing is charged here. We reply the same day, before 9pm.</p>
-              <GulmargLeadForm minDate={todayInIndia()} landingPage="/kashmir-new-year-gulmarg" />
+              <GulmargLeadForm minDate={today} landingPage="/kashmir-new-year-gulmarg" />
             </div>
           </div>
         </section>
@@ -452,7 +474,11 @@ export default async function GulmargWinterPage() {
                 {rating.total} Google reviews
               </a>
             </p>
-            <p className="gw-section-lead">Recent reviews from our Google Business Profile. Some are about other trips and services we book.</p>
+            <p className="gw-section-lead">
+              {filteredOnly
+                ? "Verified traveller reviews from our Google Business Profile."
+                : "Recent reviews from our Google Business Profile. Some are about other trips and services we book."}
+            </p>
             {quotes.length > 0 ? (
               <ul className="gw-quotes">
                 {quotes.map((review) => (
@@ -578,7 +604,7 @@ export default async function GulmargWinterPage() {
                   alt={service.imageAlt}
                   width={service.width}
                   height={service.height}
-                  sizes="(min-width: 1080px) 255px, (min-width: 600px) calc(50vw - 24px), calc(100vw - 32px)"
+                  sizes="(min-width: 1080px) 255px, (min-width: 600px) calc(50vw - 24px), (min-width: 340px) calc(50vw - 22px), calc(100vw - 32px)"
                 />
                 <div>
                   <h3>{service.title}</h3>
