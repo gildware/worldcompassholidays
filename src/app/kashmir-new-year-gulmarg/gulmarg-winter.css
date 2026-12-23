@@ -213,9 +213,9 @@
   line-height: 1.02;
 }
 
-.gw-lead {
+.gw .gw-lead {
   max-width: 40ch;
-  margin-top: 8px;
+  margin-top: 12px;
   color: #fff;
   font-size: 16px;
   line-height: 1.4;

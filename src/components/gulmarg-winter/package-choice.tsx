@@ -20,7 +20,7 @@ export type WinterPackageChoice = {
     travellers: string;
     room: string;
     skiing: string;
-    /** Extras beyond GST, flights, and Gondola tickets, which apply to every package. */
+    /** Extras beyond flights, and Gondola tickets, which apply to every package. */
     extras: string;
   };
   days: { title: string; body: string; stay: string; meals?: string }[];
@@ -172,7 +172,7 @@ function PackageLead() {
   const active = useOfferActive();
   return (
     <p className="gw-section-lead">
-      Per person, before GST.{active ? " Crossed-out price is the usual rate." : ""}
+      Price per person.{active ? " Crossed-out price is the usual rate." : ""}
     </p>
   );
 }
@@ -232,7 +232,7 @@ export function PackageGrid() {
                   <div>
                     <dt>Extra</dt>
                     <dd>
-                      GST, flights, Gondola tickets
+                      Flights, Gondola tickets
                       {item.priceBasis.extras ? `, ${item.priceBasis.extras}` : ""}
                     </dd>
                   </div>

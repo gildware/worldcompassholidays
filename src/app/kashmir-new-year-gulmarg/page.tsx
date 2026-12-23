@@ -429,7 +429,7 @@ export default async function GulmargWinterPage() {
                   ? "Kashmir New Year Snow Packages"
                   : "Kashmir Snow Holiday Packages"}
               </h1>
-              <p className="gw-lead">Gulmarg snow holidays from ₹15,999 per person + GST.</p>
+              <p className="gw-lead">Gulmarg snow holidays from ₹15,999 per person.</p>
               <OfferCountdown variant="hero" />
             </div>
 
@@ -589,7 +589,7 @@ export default async function GulmargWinterPage() {
           <h2>Questions</h2>
           <details>
             <summary>Is ₹15,999 per person or per room?</summary>
-            <p>Per person, with two adults sharing a room. For two people that is ₹31,998 plus GST. Flights and Gondola tickets are extra.</p>
+            <p>Per person, with two adults sharing a room. For two people that is ₹31,998. Flights and Gondola tickets are extra.</p>
           </details>
           <details>
             <summary>What happens after I send my dates?</summary>
