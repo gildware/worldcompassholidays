@@ -29,7 +29,7 @@ export type WinterPackageChoice = {
 };
 
 export const NEW_YEAR_OFFER_END_MS = new Date("2026-12-31T23:59:59+05:30").getTime();
-const offerEndLabel = "31 Dec 2026, 11:59 pm IST";
+const offerEndLabel = "31 Dec, 11:59 pm IST";
 
 function inr(amount: number) {
   return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount);
@@ -54,49 +54,54 @@ function useOfferActive() {
   return active;
 }
 
-function timeLeft(ms: number) {
-  const minutes = Math.floor(ms / 60000);
-  const days = Math.floor(minutes / 1440);
-  const hours = Math.floor((minutes % 1440) / 60);
-  const mins = minutes % 60;
-  return days > 0 ? `${days}d ${hours}h ${mins}m left` : `${hours}h ${mins}m left`;
+const countUnits = [
+  { key: "days", label: "Days" },
+  { key: "hours", label: "Hrs" },
+  { key: "mins", label: "Min" },
+  { key: "secs", label: "Sec" },
+] as const;
+
+function splitTime(ms: number) {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  return {
+    days: Math.floor(total / 86400),
+    hours: Math.floor((total % 86400) / 3600),
+    mins: Math.floor((total % 3600) / 60),
+    secs: total % 60,
+  };
 }
 
-function OfferTimer() {
+/** Days, hours, minutes and seconds in boxes; "hero" sits in the laptop hero, "strip" under it on phones. */
+export function OfferCountdown({ variant }: { variant: "hero" | "strip" }) {
   const active = useOfferActive();
-  const [left, setLeft] = useState<string | null>(null);
+  const [left, setLeft] = useState<ReturnType<typeof splitTime> | null>(null);
 
   useEffect(() => {
-    const tick = () => {
-      const ms = NEW_YEAR_OFFER_END_MS - Date.now();
-      setLeft(ms > 0 ? timeLeft(ms) : null);
-    };
+    const tick = () => setLeft(splitTime(NEW_YEAR_OFFER_END_MS - Date.now()));
     tick();
-    const id = window.setInterval(tick, 30_000);
+    const id = window.setInterval(tick, 1000);
     return () => window.clearInterval(id);
   }, []);
 
   if (!active) return null;
 
   return (
-    <p className="gw-timer">
-      <span>New Year offer ends {offerEndLabel}</span>
-      <strong aria-hidden={left ? undefined : true}>{left ?? "\u00a0"}</strong>
-    </p>
+    <div className={`gw-count gw-count--${variant}`} data-placement="offer">
+      <p className="gw-count__label">New Year offer ends in</p>
+      <ol className="gw-count__boxes" role="timer" aria-label={`Offer ends ${offerEndLabel}`}>
+        {countUnits.map((unit) => (
+          <li key={unit.key}>
+            <strong>{left ? String(left[unit.key]).padStart(2, "0") : "--"}</strong>
+            <span>{unit.label}</span>
+          </li>
+        ))}
+      </ol>
+      <p className="gw-count__note">Ends {offerEndLabel} · 30 Dec–2 Jan on request</p>
+    </div>
   );
 }
 
-function OfferPrice({
-  price,
-  priceLabel,
-  note,
-  variant,
-}: {
-  price: number;
-  priceLabel: string;
-  note: string;
-  variant: "hero" | "card";
-}) {
+function OfferPrice({ price, priceLabel }: { price: number; priceLabel: string }) {
   const active = useOfferActive();
   const offer = winterOffer(price);
   const was = active ? (
@@ -105,17 +110,6 @@ function OfferPrice({
       <em>{offer.percent}% off</em>
     </span>
   ) : null;
-  if (variant === "hero") {
-    return (
-      <p className="gw-price">
-        {was}
-        <strong>
-          {priceLabel} <small>per person</small>
-        </strong>
-        <span>{note}</span>
-      </p>
-    );
-  }
   return (
     <p className="gw-packages__price">
       {was}
@@ -171,38 +165,14 @@ function goToForm() {
 }
 
 export function SelectedOffer() {
-  const choice = usePackageChoice();
-  const active = useOfferActive();
-  if (!choice) return null;
-  const item = shownPackage(choice);
-
-  return (
-    <div className="gw-offer">
-      <p className="gw-offer__name">{item.title}</p>
-      <OfferPrice price={item.priceFrom} priceLabel={item.priceLabel} note={`${inr(item.priceFrom * 2)} for two · before GST`} variant="hero" />
-      <ul className="gw-facts">
-        <li>{item.durationLabel}</li>
-        <li>{item.priceBasis.room}</li>
-        <li>{item.priceBasis.travellers}</li>
-        <li>GST extra</li>
-        <li>Flights and Gondola tickets extra</li>
-      </ul>
-      <OfferTimer />
-      {active ? (
-        <p className="gw-peak-note">
-          <strong>30 Dec – 2 Jan peak dates:</strong> limited rooms, custom quote on request. Shown rates apply to Jan &amp; Feb 2027 arrivals.
-        </p>
-      ) : null}
-    </div>
-  );
+  return <OfferCountdown variant="strip" />;
 }
 
 function PackageLead() {
   const active = useOfferActive();
   return (
     <p className="gw-section-lead">
-      Prices are per person, before GST. Every card lists who it is for, the room basis, the hotels, and what costs extra.
-      {active ? " The crossed-out figure is the usual rate. The New Year offer ends 31 Dec 2026." : ""}
+      Per person, before GST.{active ? " Crossed-out price is the usual rate." : ""}
     </p>
   );
 }
@@ -215,6 +185,16 @@ export function PackageGrid() {
     <section className="gw-section" id="packages" data-placement="packages">
       <h2>Kashmir winter packages</h2>
       <PackageLead />
+      <p className="gw-gift">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="3" y="8" width="18" height="4" rx="1" />
+          <path d="M12 8v13M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8" />
+          <path d="M12 8c-1.5-4-5.5-4-5.5-1.5C6.5 8 9 8 12 8Zm0 0c1.5-4 5.5-4 5.5-1.5C17.5 8 15 8 12 8Z" />
+        </svg>
+        <span>
+          <strong>Book with us, get a free gift.</strong> Complimentary welcome and farewell gifts with your booking.
+        </span>
+      </p>
       <div className="gw-packages">
         {choice.packages.map((item) => {
           const on = item.slug === choice.slug;
@@ -237,23 +217,17 @@ export function PackageGrid() {
                   {item.durationLabel}
                   <span>{item.destinations}</span>
                 </p>
-                <OfferPrice price={item.priceFrom} priceLabel={item.priceLabel} note="" variant="card" />
+                <OfferPrice price={item.priceFrom} priceLabel={item.priceLabel} />
                 <dl className="gw-basis">
                   <div>
-                    <dt>Travellers</dt>
-                    <dd>{item.priceBasis.travellers}</dd>
+                    <dt>For</dt>
+                    <dd>
+                      {item.priceBasis.travellers} · {item.priceBasis.room}
+                    </dd>
                   </div>
                   <div>
-                    <dt>Room</dt>
-                    <dd>{item.priceBasis.room}</dd>
-                  </div>
-                  <div>
-                    <dt>Hotels</dt>
+                    <dt>Hotel</dt>
                     <dd>{item.hotel}</dd>
-                  </div>
-                  <div>
-                    <dt>Skiing</dt>
-                    <dd>{item.priceBasis.skiing}</dd>
                   </div>
                   <div>
                     <dt>Extra</dt>
@@ -321,7 +295,7 @@ export function SelectedItinerary() {
           </button>
         ))}
       </div>
-      <p className="gw-section-lead">{selected.title}. {selected.hotel}</p>
+      <p className="gw-section-lead">{selected.title}</p>
       <ol className={`gw-days gw-days--${selected.audience.toLowerCase()}`}>
         {selected.days.map((day) => (
           <li key={`${selected.slug}-${day.title}`}>

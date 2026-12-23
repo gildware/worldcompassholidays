@@ -43,6 +43,8 @@ export function InstallPrompt() {
     if (!window.matchMedia(MOBILE_MQ).matches) return;
     // Keep admin desktop tooling free of install chrome on tablets too.
     if (window.location.pathname.startsWith("/admin")) return;
+    // Ad landing page: the banner would sit over the form and the call-to-action.
+    if (window.location.pathname.startsWith("/kashmir-new-year-gulmarg")) return;
 
     const onBip = (e: Event) => {
       e.preventDefault();

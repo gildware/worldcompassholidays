@@ -5,10 +5,10 @@ import { BrandMark } from "@/components/worldcompassholiday/BrandLogo";
 import { GulmargLeadForm } from "@/components/gulmarg-snow/GulmargLeadForm";
 import { GwDock } from "@/components/gulmarg-winter/dock";
 import {
+  OfferCountdown,
   PackageChoiceProvider,
   PackageGrid,
   SelectedCover,
-  SelectedItinerary,
   SelectedOffer,
   type WinterPackageChoice,
 } from "@/components/gulmarg-winter/package-choice";
@@ -36,8 +36,18 @@ const address = "Beehama, Ganderbal, Jammu and Kashmir 191201";
 const instagramHref = "https://www.instagram.com/worldcompass_holidays/";
 const photo = "/uploads/tours/gulmarg-beginner-ski-package-g1.jpg";
 const photoAlt = "Snow-covered Gulmarg meadow and pine forest under the Gondola cable line";
-const gulmargHotel = "/uploads/hotels/mama-palace-gulmarg-cover.jpg";
-const srinagarHotel = "/uploads/hotels/milan-srinagar-cover.jpg";
+const srinagarHotels = [
+  {
+    name: "The Sapphire",
+    image: "https://res.cloudinary.com/h1f2fe52/image/upload/v1793779289/worldcompass/destinations/srinagar-3.jpg",
+  },
+  { name: "Lake and Leaf", image: "/img/company/service-hotels.jpg" },
+  {
+    name: "Hotel Marvilla",
+    image:
+      "https://res.cloudinary.com/h1f2fe52/image/upload/v1794233553/worldcompass/hotels/marvilla-srinagar/cover.jpg",
+  },
+];
 
 const newYearWhatsAppText =
   "Hello, I want a Kashmir New Year / winter package in Gulmarg. Arrival date: . Travellers: . Please send the itinerary and price.";
@@ -86,31 +96,31 @@ const rentalServices = [
 const winterWhiteDays: WinterPackageChoice["days"] = [
   {
     title: "Srinagar arrival",
-    body: "Pickup from Srinagar airport in a winter-ready private cab. Check in at Hotel Milan or a similar heated hotel. A short shikara on Dal Lake only if the water is calm. Otherwise an early dinner and rest.",
+    body: "Airport pickup in a private cab and check-in at a heated hotel. A short Dal Lake shikara if the water is calm.",
     stay: "Hotel Milan or similar",
     meals: "Dinner",
   },
   {
     title: "Gulmarg, first snow day",
-    body: "Drive through Tangmarg. Chains go on the cab if the road needs them. Check in for two nights at Apple Tree Resorts, Mama Palace, or a similar heated hotel. Gondola Phase 1, and Phase 2 if the upper section is open.",
+    body: "Drive to Gulmarg via Tangmarg, with chains if needed. Gondola Phase 1, and Phase 2 if it is open.",
     stay: "Mama Palace, Apple Tree, or similar",
     meals: "Breakfast and dinner",
   },
   {
     title: "Gulmarg, second snow day",
-    body: "A second morning for the Gondola, in case wind closed it yesterday. A beginner ski lesson can be arranged, and the fee is paid to the ski school. The afternoon is for sledding or a walk on the meadow.",
+    body: "A second Gondola morning in case wind closed it. A beginner ski lesson can be arranged (fee paid to the ski school). Sledding or a meadow walk after.",
     stay: "Same Gulmarg hotel",
     meals: "Breakfast and dinner",
   },
   {
     title: "Back to Srinagar",
-    body: "After breakfast, down from Gulmarg. Time for dry fruit and pherans. Heated hotel night in Srinagar. Pack warm layers for the flight.",
+    body: "Down from Gulmarg after breakfast. Time for dry fruit and pherans, then a heated hotel night.",
     stay: "Hotel Milan or similar",
     meals: "Breakfast and dinner",
   },
   {
     title: "Airport drop",
-    body: "Breakfast, then the drive to Srinagar airport. The cab leaves with extra time because winter traffic is slow.",
+    body: "Breakfast, then the drive to Srinagar airport. The cab leaves early because winter traffic is slow.",
     stay: "Departure",
     meals: "Breakfast",
   },
@@ -131,7 +141,7 @@ const included = [
 
 const excluded = [
   "Flights",
-  "Gondola tickets, about ₹800 for Phase 1 and ₹1,000 for Phase 2. The quote uses the live cable-car price.",
+  "Gondola tickets (about ₹800 Phase 1, ₹1,000 Phase 2)",
   "Lunch, tips, and ski gear",
   "Tangmarg 4x4 when the road needs it",
   "Travel insurance",
@@ -206,12 +216,12 @@ function buildPackages(isNewYearSeason: boolean): WinterPackageChoice[] {
       popular: true,
       image: "/uploads/tours/package-new-year.jpg",
       imageAlt: "Travellers with sparklers in the Gulmarg snow",
-      hotel: "Heated Hotel Milan or similar in Srinagar; Apple Tree Resorts or Mama Palace or similar in Gulmarg",
+      hotel: "Hotel Milan (Srinagar); Apple Tree or Mama Palace (Gulmarg), or similar",
       features: ["Gondola, two mornings", "Ski lesson, extra", "Heated Gulmarg hotel"],
       priceBasis: {
         travellers: "Minimum 2 travellers",
         room: "Twin sharing",
-        skiing: "Beginner lesson arranged on request; fee and gear paid to the ski school",
+        skiing: "Lesson on request; fee paid to the ski school",
         extras: "Tangmarg 4x4 when the road needs it",
       },
       days: winterWhiteDays,
@@ -285,13 +295,6 @@ function buildPackages(isNewYearSeason: boolean): WinterPackageChoice[] {
     },
   ];
 }
-
-const reasons = [
-  { title: "A desk in Ganderbal", text: "World Compass Holidays answers from Beehama, Ganderbal, the same day before 9pm." },
-  { title: "The hotel is named", text: "Mama Palace, Apple Tree, or Hotel Milan. If one is sold out, the quote names the replacement before you pay." },
-  { title: "One private cab", text: "Airport pickup, the Tangmarg road, and the return. Chains go on when the road needs them." },
-  { title: "A written price first", text: "Nothing is charged on this page. GST, the Gondola, and the advance are on the quote." },
-];
 
 const reviewTopics: [RegExp, number][] = [
   [/kashmir|gulmarg|srinagar|sonamarg|pahalgam|dal lake|houseboat|shikara/i, 4],
@@ -421,46 +424,29 @@ export default async function GulmargWinterPage() {
           <div className="gw-hero__shade" />
           <div className="gw-hero__grid">
             <div className="gw-hero__copy">
-              <p className="gw-kicker">
-                {isNewYearSeason
-                  ? "Kashmir New Year 2027 · Jan & Feb Snow Packages"
-                  : "Kashmir Winter 2027 · January & February Snow Packages"}
-              </p>
               <h1>
                 {isNewYearSeason
-                  ? "Kashmir New Year Snow Holiday Packages"
-                  : "Kashmir & Gulmarg Snow Holiday Packages"}
+                  ? "Kashmir New Year Snow Packages"
+                  : "Kashmir Snow Holiday Packages"}
               </h1>
-              <p className="gw-lead">
-                Experience Gulmarg snow, Gondola rides, comfortable heated hotels and private cab transfers. Our
-                4-night Gulmarg package starts at ₹15,999 per person.
-              </p>
-              <SelectedOffer />
-              <a className="gw-btn gw-btn--gold gw-btn--lg gw-hero__cta" href="#ask" data-track="hero_cta">
-                Get my free Kashmir tour quote
-              </a>
-              <ul className="gw-chips" aria-label="Trip types">
-                <li>Gondola</li>
-                <li>Skiing</li>
-                <li>Honeymoon</li>
-                <li>Family</li>
-                <li>Solo</li>
-              </ul>
+              <p className="gw-lead">Gulmarg snow holidays from ₹15,999 per person + GST.</p>
+              <OfferCountdown variant="hero" />
             </div>
 
             <div className="gw-ask" id="ask" data-placement="form">
               <h2>Get your free quote</h2>
+              <GulmargLeadForm minDate={today} landingPage="/kashmir-new-year-gulmarg" />
               {rating ? (
                 <a className="gw-proof" href={rating.mapsUrl} target="_blank" rel="noopener noreferrer">
                   <Stars count={Math.round(rating.rating)} />
                   {rating.rating.toFixed(1)} · {rating.total} Google reviews
                 </a>
               ) : null}
-              <p>Nothing is charged here. We reply the same day, before 9pm.</p>
-              <GulmargLeadForm minDate={today} landingPage="/kashmir-new-year-gulmarg" />
             </div>
           </div>
         </section>
+
+        <SelectedOffer />
 
         <PackageGrid />
 
@@ -474,11 +460,9 @@ export default async function GulmargWinterPage() {
                 {rating.total} Google reviews
               </a>
             </p>
-            <p className="gw-section-lead">
-              {filteredOnly
-                ? "Verified traveller reviews from our Google Business Profile."
-                : "Recent reviews from our Google Business Profile. Some are about other trips and services we book."}
-            </p>
+            {filteredOnly ? null : (
+              <p className="gw-section-lead">Some reviews are about other trips and services we book.</p>
+            )}
             {quotes.length > 0 ? (
               <ul className="gw-quotes">
                 {quotes.map((review) => (
@@ -511,18 +495,6 @@ export default async function GulmargWinterPage() {
           </section>
         ) : null}
 
-        <section className="gw-section gw-section--ivory">
-          <h2>Why book with the Ganderbal desk</h2>
-          <div className="gw-why">
-            {reasons.map((item) => (
-              <article key={item.title}>
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-
         <section className="gw-section" id="snow">
           <h2>Gondola and skiing in Gulmarg</h2>
           <div className="gw-hotels">
@@ -536,7 +508,7 @@ export default async function GulmargWinterPage() {
               />
               <figcaption>
                 Gondola
-                <span>Phase 1 is about ₹800. Phase 2 is about ₹1,000. The quote uses the live cable-car price. The upper section closes in high wind.</span>
+                <span>Tickets are extra. The upper section closes in high wind.</span>
               </figcaption>
             </figure>
             <figure>
@@ -549,45 +521,32 @@ export default async function GulmargWinterPage() {
               />
               <figcaption>
                 Skiing
-                <span>The solo package includes one beginner lesson and kit for that day. On the other packages the lesson is arranged, and the fee is paid to the ski school.</span>
+                <span>One beginner lesson is included in the solo package. Other packages can add one.</span>
               </figcaption>
             </figure>
           </div>
         </section>
 
         <section className="gw-section" id="hotels">
-          <h2>Your hotels in Gulmarg and Srinagar</h2>
-          <div className="gw-hotels">
-            <figure>
-              <Image
-                src={gulmargHotel}
-                alt="Hotel Mama Palace in Gulmarg in winter"
-                width={1600}
-                height={1067}
-                sizes="(min-width: 900px) 530px, calc(100vw - 32px)"
-              />
-              <figcaption>
-                Gulmarg
-                <span>Mama Palace, Apple Tree Resorts, or a similar heated hotel. Two nights.</span>
-              </figcaption>
-            </figure>
-            <figure>
-              <Image
-                src={srinagarHotel}
-                alt="Hotel Milan in Srinagar"
-                width={1600}
-                height={1067}
-                sizes="(min-width: 900px) 530px, calc(100vw - 32px)"
-              />
-              <figcaption>
-                Srinagar
-                <span>Hotel Milan or a similar heated hotel, for the first and last night.</span>
-              </figcaption>
-            </figure>
+          <h2>Hotels in Srinagar</h2>
+          <div className="gw-hotels gw-hotels--three">
+            {srinagarHotels.map((hotel) => (
+              <figure key={hotel.name}>
+                <Image
+                  src={hotel.image}
+                  alt={`${hotel.name}, Srinagar`}
+                  width={1600}
+                  height={1067}
+                  sizes="(min-width: 900px) 350px, calc(100vw - 32px)"
+                />
+                <figcaption>
+                  {hotel.name}
+                  <span>Srinagar</span>
+                </figcaption>
+              </figure>
+            ))}
           </div>
         </section>
-
-        <SelectedItinerary />
 
         <section className="gw-section gw-rentals" id="rentals" data-placement="rentals" aria-labelledby="rentals-title">
           <p className="gw-eyebrow">Explore Kashmir Your Way</p>
@@ -619,10 +578,7 @@ export default async function GulmargWinterPage() {
                 <Icon name="whatsapp" /> Enquire for car &amp; bike rental
               </a>
             ) : null}
-            <p>
-              Rentals are a separate service and are not included in the holiday package prices. Vehicles, rates and
-              booking terms are shared on WhatsApp.
-            </p>
+            <p>A separate service, not included in holiday package prices. Rates and availability are confirmed on WhatsApp.</p>
           </div>
         </section>
 
@@ -632,39 +588,38 @@ export default async function GulmargWinterPage() {
           <div className="gw-faq__inner">
           <h2>Questions</h2>
           <details>
-            <summary>Which travel dates do these prices cover?</summary>
-            <p>Arrivals in January and February 2027. For other dates, including New Year week, send your dates and the quote gives the price for those days.</p>
+            <summary>Is ₹15,999 per person or per room?</summary>
+            <p>Per person, with two adults sharing a room. For two people that is ₹31,998 plus GST. Flights and Gondola tickets are extra.</p>
           </details>
           <details>
-            <summary>Is ₹15,999 per person or for the room?</summary>
-            <p>Per person, for two adults sharing one room. Two people pay ₹31,998 before GST, flights, and Gondola tickets. GST is extra.</p>
+            <summary>What happens after I send my dates?</summary>
+            <p>We reply on WhatsApp or phone the same day, before 9pm, with a written quote for your dates and group. The quote is free and you do not have to book.</p>
+          </details>
+          <details>
+            <summary>Can I travel in New Year week, 30 Dec – 2 Jan?</summary>
+            <p>Rooms are limited that week, so we quote it on request. The prices on this page are for arrivals in January and February 2027. Send your dates and we will tell you the price for those days.</p>
+          </details>
+          <details>
+            <summary>Which package should I pick?</summary>
+            <p>Couples: Honeymoon, with a candlelight dinner and a decorated houseboat. Families: Family, with meadow sleds. First ski or solo: Ski, with a beginner lesson. Not sure: Gulmarg Winter, the 5-day package. Or send your dates and we suggest one.</p>
           </details>
           <details>
             <summary>Is snowfall guaranteed?</summary>
-            <p>No. Gulmarg usually holds snow in January and February, but a storm, a closed road, or wind can change the day. Gondola Phase 2 closes in high wind.</p>
+            <p>No. Gulmarg usually has snow in January and February, but storms, wind or a closed road can change a day. The packages plan two days in Gulmarg, so one bad-weather day does not take the whole trip.</p>
           </details>
           <details>
-            <summary>Is the cab private?</summary>
-            <p>Yes. The cab is for your group, from Srinagar airport and between Srinagar and Gulmarg.</p>
+            <summary>What will I pay for on the trip?</summary>
+            <p>Gondola tickets (about ₹800 Phase 1, ₹1,000 Phase 2), lunch, tips, ski gear and flights. If the road needs it, a 4x4 from Tangmarg is also extra. Your quote lists every item.</p>
           </details>
           <details>
-            <summary>Is the Gondola included?</summary>
-            <p>No. Recent domestic cable-car fares are about ₹800 for Phase 1 and ₹1,000 for Phase 2. The quote uses the live price for your date.</p>
-          </details>
-          <details>
-            <summary>What if it snows too hard to reach Gulmarg?</summary>
-            <p>The day is swapped for a place that is open. The upper Gondola closes in high wind even when the road is clear.</p>
-          </details>
-          <details>
-            <summary>Do I pay anything to get a quote?</summary>
-            <p>No. Sending the form or a WhatsApp message is free. After you accept a written quote, we tell you the advance and how to pay.</p>
+            <summary>When do I pay, and can I cancel?</summary>
+            <p>You pay nothing for the quote. The advance comes only after you accept it in writing. The cancellation rule for your trip is written in that quote before you accept. <a href="/cancellation">Cancellation policy</a></p>
           </details>
           </div>
         </section>
 
         <section className="gw-close" data-placement="close">
-          <h2>Send the dates. We reply with the price.</h2>
-          <p>Arrivals in January and February 2027. Nothing is paid on this page.</p>
+          <h2>Send your dates. Get the price.</h2>
           <div className="gw-close__actions">
             <a className="gw-btn gw-btn--gold gw-btn--lg" href="#ask" data-track="quote_cta">
               Get my free Kashmir tour quote
@@ -681,10 +636,6 @@ export default async function GulmargWinterPage() {
           <h2>World Compass Holidays</h2>
           <p className="gw-contact__company">by {company}</p>
           <dl>
-            <div>
-              <dt>Company</dt>
-              <dd>World Compass Holidays is a brand of {company}</dd>
-            </div>
             <div>
               <dt>Phone</dt>
               <dd>

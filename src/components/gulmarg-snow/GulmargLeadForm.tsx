@@ -136,8 +136,9 @@ export function GulmargLeadForm({ minDate, landingPage = "/kashmir-new-year-gulm
             <input
               name="phone"
               type="tel"
+              inputMode="numeric"
               autoComplete="tel-national"
-              placeholder="Enter your WhatsApp number"
+              placeholder="Enter WhatsApp number"
               aria-label="WhatsApp number, India +91"
               required
               maxLength={16}
@@ -175,35 +176,28 @@ export function GulmargLeadForm({ minDate, landingPage = "/kashmir-new-year-gulm
           >
             {Array.from({ length: 12 }, (_, index) => index + 1).map((count) => (
               <option key={count} value={count}>
-                {count === 1 ? "1 (single room on quote)" : count}
+                {count}
               </option>
             ))}
           </select>
           {fieldError("travellers")}
         </label>
       </div>
-      {choice ? (
-        <label className="gulmarg-lp__wide">
-          Package preference
-          <select name="packageSlug" value={choice.slug} onChange={(event) => choice.choose(event.target.value)}>
-            <option value="unsure">Help me choose</option>
-            {choice.packages.map((item) => (
-              <option key={item.slug} value={item.slug}>
-                {item.title} · {item.priceLabel} per person
-              </option>
-            ))}
-          </select>
-        </label>
+      {choice ? <input type="hidden" name="packageSlug" value={choice.slug} /> : null}
+      {choice?.selected ? (
+        <p className="gw-chosen">
+          Package: {choice.selected.title}{" "}
+          <button type="button" className="gw-chosen__clear" onClick={() => choice.choose("unsure")}>
+            Change
+          </button>
+        </p>
       ) : null}
       <button type="submit" disabled={pending}>
         {pending ? "Sending your enquiry…" : "Get my free Kashmir tour quote"}
       </button>
-      <p className="gw-form-note">
-        No booking fee. No obligation. Get your personalised itinerary and final price on WhatsApp.
-      </p>
+      <p className="gw-form-note">Free quote · No booking fee · Reply before 9pm</p>
       <p className="gw-form-privacy">
-        By sending, you agree that we may contact you on WhatsApp or by phone about this enquiry.{" "}
-        <a href="/privacy">Privacy policy</a>
+        We&apos;ll contact you on WhatsApp or phone. <a href="/privacy">Privacy policy</a>
       </p>
     </form>
   );

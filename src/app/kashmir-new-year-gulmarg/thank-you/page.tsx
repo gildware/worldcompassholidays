@@ -20,7 +20,7 @@ const phoneHref = "tel:+917006422204";
 
 export const metadata: Metadata = pageMetadata({
   title: "Enquiry received",
-  description: "The Ganderbal desk has the dates and will reply the same day, before 9pm.",
+  description: "We have your dates and will reply the same day, before 9pm.",
   path: "/kashmir-new-year-gulmarg/thank-you",
   index: false,
 });
