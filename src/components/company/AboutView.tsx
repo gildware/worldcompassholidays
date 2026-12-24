@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { RecognitionBadge } from "@/components/site/RecognitionBadge";
 import { CompanyLinks, GoldRule } from "@/components/company/CompanyChrome";
 import { branches, company, companyUpdated, moreServices, signServices } from "@/lib/company";
 import { getSiteSettings } from "@/lib/brand";
@@ -31,6 +32,7 @@ export async function AboutView() {
 
   return (
     <article>
+      <RecognitionBadge className="recog recog--page" />
       <JsonLd
         data={graphLd([
           organizationNode(),

@@ -6,7 +6,6 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { CatalogSearch } from "@/components/pwa/CatalogSearch";
-import { RecognitionBadge } from "@/components/site/RecognitionBadge";
 import { BrandMark } from "@/components/worldcompassholiday/BrandLogo";
 import { isCampaignLanding } from "@/lib/campaign-landings";
 
@@ -99,8 +98,6 @@ export function MobileAppHeader() {
   );
 
   return (
-    <>
-    <RecognitionBadge className="recog recog--strip" />
     <header ref={headerRef} className={`mobile-app-header app-chrome-mobile${searching}`}>
       <div className="mobile-app-header__inner">
         <Link prefetch={false} href="/" className="mobile-app-header__brand" aria-label="World Compass Holidays">
@@ -135,6 +132,5 @@ export function MobileAppHeader() {
 
       {open ? search : null}
     </header>
-    </>
   );
 }
