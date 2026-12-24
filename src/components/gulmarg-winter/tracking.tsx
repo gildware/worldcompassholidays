@@ -12,11 +12,53 @@ type LandingEvent =
 
 type Params = Record<string, string | number>;
 
+type Fbq = ((...args: unknown[]) => void) & {
+  callMethod?: (...args: unknown[]) => void;
+  queue: unknown[];
+  loaded: boolean;
+  version: string;
+  push: Fbq;
+};
+
 declare global {
   interface Window {
     dataLayer?: unknown[];
     gtag?: (...args: unknown[]) => void;
+    fbq?: Fbq;
+    _fbq?: Fbq;
   }
+}
+
+const metaPixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim();
+
+const metaEvents: Partial<Record<LandingEvent, string>> = {
+  generate_lead: "Lead",
+  whatsapp_click: "Contact",
+  phone_click: "Contact",
+};
+
+/** Loads the Meta Pixel once, queueing calls until fbevents.js arrives. Unset ID means no Pixel. */
+function metaPixel() {
+  if (!metaPixelId) return null;
+  if (!window.fbq) {
+    const fbq = function (...args: unknown[]) {
+      if (fbq.callMethod) fbq.callMethod(...args);
+      else fbq.queue.push(args);
+    } as Fbq;
+    fbq.queue = [];
+    fbq.loaded = true;
+    fbq.version = "2.0";
+    fbq.push = fbq;
+    window.fbq = fbq;
+    window._fbq = fbq;
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = "https://connect.facebook.net/en_US/fbevents.js";
+    document.head.appendChild(script);
+    fbq("init", metaPixelId);
+    fbq("track", "PageView");
+  }
+  return window.fbq;
 }
 
 /** Google Ads `send_to` values (`AW-…/label`). Unset means the event is sent without a conversion. */
@@ -51,6 +93,16 @@ export function trackLandingEvent(name: LandingEvent, params: Params = {}) {
       ...(params.transaction_id ? { transaction_id: params.transaction_id } : {}),
     });
   }
+  const metaEvent = metaEvents[name];
+  const fbq = metaEvent ? metaPixel() : null;
+  if (fbq && metaEvent) {
+    fbq(
+      "track",
+      metaEvent,
+      params.package_slug ? { content_name: String(params.package_slug) } : {},
+      params.transaction_id ? { eventID: String(params.transaction_id) } : undefined,
+    );
+  }
 }
 
 function placementOf(el: Element) {
@@ -60,6 +112,7 @@ function placementOf(el: Element) {
 /** One delegated listener for every call, WhatsApp, and quote button inside `.gw`. */
 export function LandingTracker() {
   useEffect(() => {
+    metaPixel();
     const onClick = (event: MouseEvent) => {
       const el = (event.target as Element | null)?.closest?.("a, button");
       if (!el || !el.closest(".gw")) return;

@@ -14,11 +14,21 @@ import {
 } from "@/components/gulmarg-winter/package-choice";
 import { LandingTracker } from "@/components/gulmarg-winter/tracking";
 import { theme } from "@/config/theme";
+import { kashmirTours } from "@/lib/demo/kashmir-tours";
 import { kashmirNewYearLanding } from "@/lib/kashmir-new-year";
 import { getSiteSettings } from "@/lib/brand";
 import { getGoogleReviewsForPlace, type GoogleReview } from "@/lib/google-reviews";
 import { getHomePageContent } from "@/lib/home-page";
-import { pageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  absoluteUrl,
+  breadcrumbNode,
+  faqNode,
+  graphLd,
+  offerNode,
+  organizationNode,
+  pageMetadata,
+} from "@/lib/seo";
 import { whatsAppHref } from "@/lib/visa";
 import "./gulmarg-winter.css";
 
@@ -60,12 +70,28 @@ const rentalWhatsAppText =
 
 const rentalServices = [
   {
-    title: "Private Car Rental",
-    text: "Comfortable cars for sightseeing, family trips and local travel.",
-    image: "/img/cars/car-rental-banner.jpg",
-    imageAlt: "A car on a mountain road below snow-capped peaks and pine forest",
-    width: 1280,
-    height: 720,
+    title: "Maruti Dzire",
+    text: "Sedan for couples and small families. Up to 4 travellers and 2 bags.",
+    image: "/uploads/vehicles/photos/maruti-dzire.jpg",
+    imageAlt: "A grey Maruti Dzire sedan",
+    width: 1152,
+    height: 864,
+  },
+  {
+    title: "Toyota Innova Crysta",
+    text: "Roomy MPV for families. Up to 6 travellers and 3 large bags.",
+    image: "/uploads/vehicles/photos/toyota-innova-crysta.jpg",
+    imageAlt: "A silver Toyota Innova Crysta",
+    width: 930,
+    height: 620,
+  },
+  {
+    title: "Tempo Traveller",
+    text: "For larger groups. The seat count is confirmed on your quote.",
+    image: "/uploads/vehicles/photos/tempo-traveller.jpg",
+    imageAlt: "A white Force Tempo Traveller van driving along a highway",
+    width: 1600,
+    height: 1067,
   },
   {
     title: "Bike Rental",
@@ -75,21 +101,62 @@ const rentalServices = [
     width: 1280,
     height: 720,
   },
+];
+
+const moreTrips = [
   {
-    title: "SUV & Tempo Traveller",
-    text: "Spacious travel options for families and groups.",
-    image: "/uploads/vehicles/photos/tempo-traveller.jpg",
-    imageAlt: "A white Force Tempo Traveller van driving along a highway",
-    width: 1600,
-    height: 1067,
+    slug: "luxury-houseboat-escape",
+    text: "A heated deluxe houseboat on Dal Lake, with an optional Gulmarg snow day.",
+    image: "/uploads/tours/luxury-houseboat-escape-d1.jpg",
   },
   {
-    title: "Airport Transfers",
-    text: "Convenient airport pickup and drop-off arrangements.",
-    image: "/uploads/vehicles/photos/sedan-2.jpg",
-    imageAlt: "A blue sedan cab for airport pickup and drop-off",
-    width: 930,
-    height: 620,
+    slug: "kashmir-snow-tour",
+    text: "Two nights in Gulmarg, Sonamarg in the snow, and a Pahalgam or houseboat finish.",
+    image: "/uploads/tours/winter-white-gulmarg-d3.jpg",
+  },
+  {
+    slug: "winter-adventure-mini",
+    text: "Gulmarg ski coordination, a Doodhpathri snow trek and a Pahalgam night, in a private heated SUV.",
+    image: "/uploads/tours/winter-adventure-mini-g1.jpg",
+  },
+  {
+    slug: "winter-sports-week",
+    text: "Four nights in Gulmarg with ski lessons and gear, houseboat nights at each end, and a Pahalgam snowshoe day.",
+    image: "/uploads/tours/winter-sports-week-d3.jpg",
+  },
+].map((item) => {
+  const tour = kashmirTours.find((entry) => entry.slug === item.slug);
+  if (!tour) throw new Error(`Missing Kashmir tour ${item.slug}`);
+  return {
+    slug: tour.slug,
+    title: tour.title,
+    durationLabel: tour.durationLabel,
+    places: tour.destinationSlugs
+      .filter((slug) => slug !== "kashmir")
+      .map((slug) => slug.replace(/(^|-)(\w)/g, (_, dash: string, letter: string) => `${dash ? " " : ""}${letter.toUpperCase()}`))
+      .join(" · "),
+    priceFrom: tour.priceFrom,
+    image: item.image,
+    text: item.text,
+  };
+});
+
+const winterActivities = [
+  {
+    title: "Shikara on Dal Lake",
+    text: "Included where your itinerary lists it, if the water is calm.",
+  },
+  {
+    title: "Sledging on the Gulmarg meadow",
+    text: "Sled hire is paid on the spot.",
+  },
+  {
+    title: "Heated houseboat night",
+    text: "Part of the Honeymoon package and the Luxury Houseboat Escape.",
+  },
+  {
+    title: "Doodhpathri snow trek",
+    text: "Part of the Winter Adventure Mini.",
   },
 ];
 
@@ -326,11 +393,82 @@ function displayNumber(raw: string) {
   return raw.trim();
 }
 
+const pagePath = "/kashmir-new-year-gulmarg";
+const pageTitle = "Kashmir New Year Package 2027 | World Compass Holidays";
+const pageDescription =
+  "Kashmir New Year 2027 packages with Gulmarg snow, heated hotels and a private cab. 4-night trips from ₹15,999 per person. Get a free quote.";
+
+const whyUs = [
+  {
+    title: "Price in writing first",
+    text: "You get a written quote for your dates and group before you pay anything. The advance comes only after you accept it.",
+  },
+  {
+    title: "Clear on what is included",
+    text: "Every package says if the price is per person, how many share a room, and what is and is not covered, down to Gondola tickets.",
+  },
+  {
+    title: "Same-day reply",
+    text: "Send your dates and we reply on WhatsApp or phone the same day, before 9pm.",
+  },
+  {
+    title: "Weather built into the plan",
+    text: "Packages plan two days in Gulmarg, so one bad-weather day does not take the whole trip.",
+  },
+  {
+    title: "Heated hotels, private cab",
+    text: "Heated rooms in Srinagar and Gulmarg, and a private cab with chains when the road needs them.",
+  },
+  {
+    title: "Based in Kashmir",
+    text: "Our office is in Ganderbal, Jammu and Kashmir, and the address is on this page.",
+  },
+];
+
+const faqs: { question: string; answer: string; link?: { href: string; label: string } }[] = [
+  {
+    question: "Is ₹15,999 per person or per room?",
+    answer:
+      "Per person, with two adults sharing a room. For two people that is ₹31,998. Flights and Gondola tickets are extra.",
+  },
+  {
+    question: "What happens after I send my dates?",
+    answer:
+      "We reply on WhatsApp or phone the same day, before 9pm, with a written quote for your dates and group. The quote is free and you do not have to book.",
+  },
+  {
+    question: "Can I travel in New Year week, 30 Dec – 2 Jan?",
+    answer:
+      "Rooms are limited that week, so we quote it on request. The prices on this page are for arrivals in January and February 2027. Send your dates and we will tell you the price for those days.",
+  },
+  {
+    question: "Which package should I pick?",
+    answer:
+      "Couples: Honeymoon, with a candlelight dinner and a decorated houseboat. Families: Family, with meadow sleds. First ski or solo: Ski, with a beginner lesson. Not sure: Gulmarg Winter, the 5-day package. Or send your dates and we suggest one.",
+  },
+  {
+    question: "Is snowfall guaranteed?",
+    answer:
+      "No. Gulmarg usually has snow in January and February, but storms, wind or a closed road can change a day. The packages plan two days in Gulmarg, so one bad-weather day does not take the whole trip.",
+  },
+  {
+    question: "What will I pay for on the trip?",
+    answer:
+      "Gondola tickets (about ₹800 Phase 1, ₹1,000 Phase 2), lunch, tips, ski gear and flights. If the road needs it, a 4x4 from Tangmarg is also extra. Your quote lists every item.",
+  },
+  {
+    question: "When do I pay, and can I cancel?",
+    answer:
+      "You pay nothing for the quote. The advance comes only after you accept it in writing. The cancellation rule for your trip is written in that quote before you accept.",
+    link: { href: "/cancellation", label: "Cancellation policy" },
+  },
+];
+
 export const metadata: Metadata = pageMetadata({
-  title: "Kashmir New Year Package 2027 | Gulmarg Snow Holiday – World Compass Holidays",
-  description:
-    "Book your Kashmir New Year 2027 holiday with Gulmarg snow, heated hotels and private transfers. 4-night Gulmarg packages from ₹15,999 per person for January and February travel.",
-  path: "/kashmir-new-year-gulmarg",
+  title: pageTitle,
+  absoluteTitle: true,
+  description: pageDescription,
+  path: pagePath,
   image: photo,
   imageAlt: photoAlt,
   keywords: [
@@ -395,6 +533,67 @@ export default async function GulmargWinterPage() {
   return (
     <PackageChoiceProvider packages={packages} initialSlug="unsure">
     <div className={`gw ${display.variable}`} translate="no" data-skip-i18n="">
+      <JsonLd
+        data={graphLd([
+          {
+            ...organizationNode(),
+            ...(rating
+              ? {
+                  aggregateRating: {
+                    "@type": "AggregateRating",
+                    ratingValue: rating.rating.toFixed(1),
+                    reviewCount: rating.total,
+                    bestRating: "5",
+                    worstRating: "1",
+                  },
+                }
+              : {}),
+          },
+          {
+            "@type": "WebPage",
+            "@id": `${absoluteUrl(pagePath)}#webpage`,
+            url: absoluteUrl(pagePath),
+            name: pageTitle,
+            description: pageDescription,
+            inLanguage: "en-IN",
+            publisher: { "@id": organizationNode()["@id"] },
+          },
+          breadcrumbNode([
+            { name: "Home", path: "/" },
+            { name: "Kashmir New Year Package", path: pagePath },
+          ]),
+          faqNode(faqs.map((faq) => ({ title: faq.question, content: faq.answer }))),
+          {
+            "@type": "ItemList",
+            name: "Kashmir winter packages",
+            itemListElement: [
+              ...packages.map((item) => ({
+                name: item.title,
+                description: `${item.durationLabel}: ${item.destinations}`,
+                image: item.image,
+                price: item.priceFrom,
+              })),
+              ...moreTrips.map((trip) => ({
+                name: trip.title,
+                description: `${trip.durationLabel}: ${trip.places}`,
+                image: trip.image,
+                price: trip.priceFrom,
+              })),
+            ].map((item, index) => ({
+              "@type": "ListItem",
+              position: index + 1,
+              item: {
+                "@type": "TouristTrip",
+                name: item.name,
+                description: item.description,
+                image: absoluteUrl(item.image),
+                provider: { "@id": organizationNode()["@id"] },
+                offers: offerNode({ price: item.price, currency: "INR", path: pagePath, unitText: "per person" }),
+              },
+            })),
+          },
+        ])}
+      />
       <LandingTracker />
       <header className="gw-bar" data-placement="header">
         <a className="gw-brand" href="#ask">
@@ -450,6 +649,52 @@ export default async function GulmargWinterPage() {
 
         <PackageGrid />
 
+        <section className="gw-section" id="more-trips" data-placement="more-trips">
+          <h2>More winter trips</h2>
+          <p className="gw-section-lead">Other Kashmir winter packages, from a houseboat break to a full ski week.</p>
+          <ul className="gw-trips">
+            {moreTrips.map((trip) => {
+              const tripText = `Hello, I am interested in ${trip.title} (${trip.durationLabel}). Arrival date: . Travellers: . Please send the itinerary and price.`;
+              return (
+                <li key={trip.slug}>
+                  <Image
+                    src={trip.image}
+                    alt={trip.title}
+                    width={1600}
+                    height={900}
+                    sizes="(min-width: 1080px) 255px, (min-width: 600px) calc(50vw - 24px), calc(100vw - 32px)"
+                  />
+                  <div>
+                    <h3>{trip.title}</h3>
+                    <p className="gw-trips__meta">
+                      {trip.durationLabel} · {trip.places}
+                    </p>
+                    <p>{trip.text}</p>
+                    <p className="gw-trips__price">
+                      From <strong>{inr(trip.priceFrom)}</strong> per person
+                    </p>
+                    <div className="gw-trips__actions">
+                      {whatsApp ? (
+                        <a
+                          className="gw-btn gw-btn--gold"
+                          href={`${whatsApp}?text=${encodeURIComponent(tripText)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <Icon name="whatsapp" /> Ask price
+                        </a>
+                      ) : null}
+                      <a className="gw-btn gw-btn--line" href={`/tours/${trip.slug}`}>
+                        Itinerary
+                      </a>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
         {rating ? (
           <section className="gw-section" id="reviews">
             <h2>What travellers say</h2>
@@ -495,8 +740,41 @@ export default async function GulmargWinterPage() {
           </section>
         ) : null}
 
+        <section className="gw-section gw-section--ivory" id="why">
+          <h2>Why book with us</h2>
+          <div className="gw-why">
+            {whyUs.map((item) => (
+              <article key={item.title}>
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="gw-section" id="destinations">
+          <h2>Where to go in Kashmir in winter</h2>
+          <ul className="gw-rentals__grid">
+            {kashmirNewYearLanding.experiences.map((place) => (
+              <li key={place.name}>
+                <Image
+                  src={place.image}
+                  alt={place.imageAlt}
+                  width={1600}
+                  height={1000}
+                  sizes="(min-width: 1080px) 255px, (min-width: 340px) calc(50vw - 22px), calc(100vw - 32px)"
+                />
+                <div>
+                  <h3>{place.name}</h3>
+                  <p>{place.text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <section className="gw-section" id="snow">
-          <h2>Gondola and skiing in Gulmarg</h2>
+          <h2>Winter activities</h2>
           <div className="gw-hotels">
             <figure>
               <Image
@@ -524,6 +802,14 @@ export default async function GulmargWinterPage() {
                 <span>One beginner lesson is included in the solo package. Other packages can add one.</span>
               </figcaption>
             </figure>
+          </div>
+          <div className="gw-why gw-activities">
+            {winterActivities.map((item) => (
+              <article key={item.title}>
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
+              </article>
+            ))}
           </div>
         </section>
 
@@ -587,34 +873,20 @@ export default async function GulmargWinterPage() {
         <section className="gw-faq">
           <div className="gw-faq__inner">
           <h2>Questions</h2>
-          <details>
-            <summary>Is ₹15,999 per person or per room?</summary>
-            <p>Per person, with two adults sharing a room. For two people that is ₹31,998. Flights and Gondola tickets are extra.</p>
-          </details>
-          <details>
-            <summary>What happens after I send my dates?</summary>
-            <p>We reply on WhatsApp or phone the same day, before 9pm, with a written quote for your dates and group. The quote is free and you do not have to book.</p>
-          </details>
-          <details>
-            <summary>Can I travel in New Year week, 30 Dec – 2 Jan?</summary>
-            <p>Rooms are limited that week, so we quote it on request. The prices on this page are for arrivals in January and February 2027. Send your dates and we will tell you the price for those days.</p>
-          </details>
-          <details>
-            <summary>Which package should I pick?</summary>
-            <p>Couples: Honeymoon, with a candlelight dinner and a decorated houseboat. Families: Family, with meadow sleds. First ski or solo: Ski, with a beginner lesson. Not sure: Gulmarg Winter, the 5-day package. Or send your dates and we suggest one.</p>
-          </details>
-          <details>
-            <summary>Is snowfall guaranteed?</summary>
-            <p>No. Gulmarg usually has snow in January and February, but storms, wind or a closed road can change a day. The packages plan two days in Gulmarg, so one bad-weather day does not take the whole trip.</p>
-          </details>
-          <details>
-            <summary>What will I pay for on the trip?</summary>
-            <p>Gondola tickets (about ₹800 Phase 1, ₹1,000 Phase 2), lunch, tips, ski gear and flights. If the road needs it, a 4x4 from Tangmarg is also extra. Your quote lists every item.</p>
-          </details>
-          <details>
-            <summary>When do I pay, and can I cancel?</summary>
-            <p>You pay nothing for the quote. The advance comes only after you accept it in writing. The cancellation rule for your trip is written in that quote before you accept. <a href="/cancellation">Cancellation policy</a></p>
-          </details>
+          {faqs.map((faq) => (
+            <details key={faq.question}>
+              <summary>{faq.question}</summary>
+              <p>
+                {faq.answer}
+                {faq.link ? (
+                  <>
+                    {" "}
+                    <a href={faq.link.href}>{faq.link.label}</a>
+                  </>
+                ) : null}
+              </p>
+            </details>
+          ))}
           </div>
         </section>
 
@@ -652,6 +924,12 @@ export default async function GulmargWinterPage() {
                 </dd>
               </div>
             ) : null}
+            <div>
+              <dt>Email</dt>
+              <dd>
+                <a href={`mailto:${theme.contact.email}`}>{theme.contact.email}</a>
+              </dd>
+            </div>
             <div>
               <dt>Address</dt>
               <dd>{address}</dd>
