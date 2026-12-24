@@ -64,10 +64,44 @@
   text-transform: uppercase;
 }
 
+.gw-recog {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 30px;
+  margin: 0;
+  padding: 0 12px;
+  overflow: hidden;
+  background: var(--forest);
+  color: #f7f3eb;
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.gw-recog svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--gold);
+}
+
+.gw-recog strong {
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.gw-recog span {
+  color: #eadcc4;
+}
+
 .gw-bar {
   position: absolute;
   z-index: 4;
-  top: 0;
+  top: 30px;
   left: 0;
   right: 0;
   display: flex;

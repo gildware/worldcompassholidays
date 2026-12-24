@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { useI18n } from "@/components/i18n/I18nProvider";
+import { RecognitionBadge } from "@/components/site/RecognitionBadge";
 import { BrandLogo } from "@/components/worldcompassholiday/BrandLogo";
 import type { NavItem } from "@/lib/navigation";
 
@@ -135,6 +136,7 @@ export function HomeHeader({
   return (
     <div className="worldcompassholiday-page worldcompassholiday-header-scope">
       <header className={`header ${solid ? "bg-dark-1 is-sticky" : ""}`}>
+        <RecognitionBadge className="recog recog--header" />
         <div className="header__container px-30 sm:px-20">
           <div className="row justify-between items-center">
             <div className="col-auto header-lead">

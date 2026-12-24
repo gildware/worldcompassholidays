@@ -20,6 +20,8 @@ import { getSiteSettings } from "@/lib/brand";
 import { getGoogleReviewsForPlace, type GoogleReview } from "@/lib/google-reviews";
 import { getHomePageContent } from "@/lib/home-page";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { RecognitionBadge } from "@/components/site/RecognitionBadge";
+import { recognition } from "@/lib/recognition";
 import {
   absoluteUrl,
   breadcrumbNode,
@@ -595,6 +597,7 @@ export default async function GulmargWinterPage() {
         ])}
       />
       <LandingTracker />
+      <RecognitionBadge className="gw-recog" />
       <header className="gw-bar" data-placement="header">
         <a className="gw-brand" href="#ask">
           <BrandMark />
@@ -928,6 +931,13 @@ export default async function GulmargWinterPage() {
               <dt>Email</dt>
               <dd>
                 <a href={`mailto:${theme.contact.email}`}>{theme.contact.email}</a>
+              </dd>
+            </div>
+            <div>
+              <dt>Registration</dt>
+              <dd>
+                {recognition.category}, {recognition.authority}. No. {recognition.registrationNumber}, valid to{" "}
+                {recognition.validUpto}.
               </dd>
             </div>
             <div>

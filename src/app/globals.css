@@ -6568,3 +6568,61 @@ a.rental-related__book:hover {
     transition: none;
   }
 }
+
+/* "JK Govt. Recognised" line: desktop header pill and phone/tablet strip.
+   Doubled class beats the `.worldcompassholiday-page p` text rules. */
+.recog.recog {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  color: #fff;
+}
+
+.recog.recog svg {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  color: #f2c94c;
+}
+
+.recog.recog strong {
+  font-size: inherit;
+  font-weight: 650;
+}
+
+.recog.recog span {
+  font-size: inherit;
+  opacity: 0.8;
+}
+
+.recog.recog--header {
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  z-index: 2;
+  transform: translateX(-50%);
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(5, 16, 54, 0.72);
+  pointer-events: none;
+}
+
+.recog.recog--strip {
+  display: none;
+  justify-content: center;
+  padding: 7px 12px;
+  background: #0b1f5c;
+  font-size: 12px;
+}
+
+@media (max-width: 1024px) {
+  .recog.recog--strip {
+    display: flex;
+  }
+}
