@@ -78,18 +78,18 @@ const rentalServices = [
   {
     title: "SUV & Tempo Traveller",
     text: "Spacious travel options for families and groups.",
-    image: "/uploads/tours/kashmir-snow-tour-d4.jpg",
-    imageAlt: "The Sonamarg road through the pine-covered Sindh valley",
+    image: "/uploads/vehicles/photos/tempo-traveller.jpg",
+    imageAlt: "A white Force Tempo Traveller van driving along a highway",
     width: 1600,
     height: 1067,
   },
   {
     title: "Airport Transfers",
     text: "Convenient airport pickup and drop-off arrangements.",
-    image: "/uploads/tours/winter-white-gulmarg-d1.jpg",
-    imageAlt: "Char Chinar on Dal Lake in Srinagar on a winter evening",
-    width: 1600,
-    height: 1067,
+    image: "/uploads/vehicles/photos/sedan-2.jpg",
+    imageAlt: "A blue sedan cab for airport pickup and drop-off",
+    width: 930,
+    height: 620,
   },
 ];
 
