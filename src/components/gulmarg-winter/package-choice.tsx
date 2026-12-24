@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { GwIcon } from "@/components/gulmarg-winter/icons";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 export type WinterPackageChoice = {
@@ -262,6 +263,7 @@ export function PackageGrid() {
                     goToForm();
                   }}
                 >
+                  <GwIcon name="quote" />
                   {on ? "Selected · get my quote" : "Get a quote for this package"}
                 </button>
               </div>

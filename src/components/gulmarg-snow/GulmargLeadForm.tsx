@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 import { submitGulmargLead } from "@/actions/gulmarg-lead";
+import { GwIcon } from "@/components/gulmarg-winter/icons";
 import { usePackageChoice } from "@/components/gulmarg-winter/package-choice";
 import { initialFormState } from "@/lib/forms";
 import { indianMobile } from "@/lib/indian-mobile";
@@ -193,6 +194,7 @@ export function GulmargLeadForm({ minDate, landingPage = "/kashmir-new-year-gulm
         </p>
       ) : null}
       <button type="submit" disabled={pending}>
+        <GwIcon name="quote" />
         {pending ? "Sending your enquiry…" : "Get my free Kashmir tour quote"}
       </button>
       <p className="gw-form-note">Free quote · No booking fee · Reply before 9pm</p>

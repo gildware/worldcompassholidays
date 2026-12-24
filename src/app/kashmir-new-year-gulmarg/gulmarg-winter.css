@@ -195,10 +195,21 @@
   display: none;
 }
 
-.gw-bar__wa,
 .gw-btn--gold {
   background: var(--gold);
   color: #fff;
+}
+
+/* WhatsApp buttons use WhatsApp's own green. */
+.gw-bar__wa,
+.gw-btn--wa {
+  background: #25d366;
+  color: #fff;
+}
+
+.gw-bar__wa:hover,
+.gw-btn--wa:hover {
+  background: #1ebe5a;
 }
 
 .gw-btn--line {
@@ -761,6 +772,10 @@
 }
 
 #ask .gulmarg-lp__form button[type="submit"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   min-height: 54px;
   padding: 8px 16px;
   border: 0;
@@ -1249,6 +1264,10 @@
 }
 
 .gw-packages article > div > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   width: 100%;
   margin-top: 10px;
   min-height: 50px;
@@ -1479,8 +1498,8 @@
 }
 
 .gw-dock a[href*="wa.me"] {
-  background: var(--gold);
-  border-color: var(--gold);
+  background: #25d366;
+  border-color: #25d366;
   color: #fff;
 }
 
